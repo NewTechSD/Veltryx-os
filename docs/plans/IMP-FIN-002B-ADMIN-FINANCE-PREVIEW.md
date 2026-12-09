@@ -94,7 +94,8 @@ Estes são **caminhos propostos**, não arquivos já existentes.
 ## 8. Gate de revisão/decisão
 
 - [ ] RFC-0022 revisada e aprovada formalmente sob RFC-0099.
-- [ ] Este IMP revisado e aprovado com registro de autor competente e, quando exigido, Cross Review.
+- [x] Cross Review técnico assistido documentado conforme RFC-0099 v1.1, sem alegação de independência.
+- [ ] Este IMP aprovado por decisão expressa do proprietário para versão/SHA final.
 - [ ] Interface estritamente de preview sem dados reais e sem efeitos externos confirmada.
 - [ ] Critérios de teste e fronteiras aprovados.
 - [ ] Codex recebeu tarefa específica de implementação com autorização efetiva.
@@ -103,13 +104,13 @@ Estes são **caminhos propostos**, não arquivos já existentes.
 
 ## 9. Correções incorporadas do parecer F-01–F-07
 
-Origem: [parecer consultivo do PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502), sobre a versão 0.1. Este IMP v0.2 segue `Draft`; o parecer não é revisão humana independente desta versão.
+Origem: [parecer consultivo do PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502), sobre a versão 0.1. Os ajustes foram incorporados nas versões posteriores; este IMP v0.3 está em `Review` sob RFC-0099 v1.1, sem parecer humano independente.
 
 ### 9.1 F-01 — Autoridade e aprovação
 
-O responsável técnico e os revisores humanos de arquitetura e segurança devem constar em registro verificável: identidade, capacidade, mandato, conflitos, versão e SHA revisados, recomendação, decisão e data. Não usar assinatura do próprio autor nem análise de IA como revisão independente. Nenhum campo pendente equivale a `Approved`.
+O proprietário é a autoridade humana final, acumulando papéis de decisão e revisão conforme a RFC-0099 v1.1. O Cross Review técnico assistido foi documentado sem alegar independência. Registrar versão/SHA, conflito de autorrevisão, riscos e a **decisão específica do proprietário** antes de declarar `Approved`.
 
-**Estado:** `DOCUMENTED / OWNER_RATIFICATION_AND_HUMAN_REVIEW_PENDING`.
+**Estado:** `TECHNICAL_REVIEW_DOCUMENTED / OWNER_APPROVAL_PENDING`.
 
 ### 9.2 F-02 — Limite da prévia do Admin
 
@@ -157,8 +158,8 @@ Ao executar o IMP já aprovado, gerar relatório `OS-FIN-002B-ADMIN-PREVIEW.md` 
 | Item | Resultado |
 | --- | --- |
 | F-01–F-07 registrados no IMP | `DONE — DOCUMENTARY` |
-| RFC-0022 v0.3 e critérios compatíveis | `DONE — DOCUMENTARY` |
-| Revisão humana formal + autoridade ratificada | `PENDING` |
+| RFC-0022 v0.4 e critérios compatíveis | `TECHNICAL_REVIEW_COMPLETED` |
+| Revisão humana externa obrigatória | `NOT_REQUIRED_BY_RFC-0099_V1.1` |
 | Decisão de aprovar RFC-0022 e este IMP | `PENDING` |
 | Implementação de `/financeiro` | `NOT_STARTED` |
 | Testes de aplicação FIN-PREV-01–10 | `NOT_EXECUTED` |
@@ -172,12 +173,12 @@ Em 2026-12-09 o usuário solicitante declarou expressamente: **“EU AUTORIZO A 
 
 - `PROJECT_RESPONSIBLE_BUSINESS_ENDORSEMENT`: `RECORDED_FROM_CHAT`.
 - `F01_F07_DOCUMENTATION`: `INCORPORATED`.
-- `HUMAN_INDEPENDENT_CROSS_REVIEW`: `PENDING`.
+- `HUMAN_INDEPENDENT_CROSS_REVIEW`: `NOT_REQUIRED_BY_RFC-0099_V1.1`.
 - `FORMAL_ARCHITECTURAL_APPROVAL`: `PENDING`.
-- `FIN_002B_STATUS`: `Draft — NOT AUTHORIZED FOR IMPLEMENTATION`.
+- `FIN_002B_STATUS`: `Review — OWNER_DECISION_PENDING; NOT_AUTHORIZED_FOR_IMPLEMENTATION`.
 - `MERGE_DEPLOY_MIGRATIONS`: `NOT_AUTHORIZED_BY_THIS_RECORD`.
 
-Este registro não afirma que o responsável submeteu uma revisão independente ou que a identidade foi comprovada por assinatura digital externa. As regras vigentes de RFC-0099 continuam aplicáveis. A documentação do escopo está concluída **para encaminhamento**, mas a transição normativa e a execução de código financeiro permanecem bloqueadas até os sign-offs e autorizações específicos.
+Este registro não afirma que o responsável submeteu uma revisão independente ou que a identidade foi comprovada por assinatura digital externa. A RFC-0099 v1.1 vigente permite revisão técnica com apoio de IA e aprovação do proprietário; não há obrigação genérica de reviewer humano externo. A documentação está pronta para decisão específica de arquitetura e implementação, mas não há autorização automática de código.
 
 ## 12. Compatibilização da aprovação com RFC-0099 v1.1 — FIN-002B
 
