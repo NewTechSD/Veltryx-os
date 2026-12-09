@@ -1,10 +1,10 @@
 # IMP-FIN-002B — Protótipo do Painel Financeiro Interno (proposta de implementação)
 
-Status: Draft — NOT AUTHORIZED FOR IMPLEMENTATION  
-Version: 0.2  
+Status: Review — owner approval and authorization for implementation pending  
+Version: 0.3  
 Created: 2026-12-09  
-Parent: RFC-0022 v0.3 (Draft), OS-FIN-002-FINANCIAL-MVP-SPEC.md (Draft)  
-Governance: RFC-0099 (Approved), AGENTS.md, docs/IMPLEMENTATION-CHECKLIST.md  
+Parent: RFC-0022 v0.4 (Review), OS-FIN-002-FINANCIAL-MVP-SPEC.md (design only)  
+Governance: RFC-0099 v1.1 (Approved on main), AGENTS.md, docs/IMPLEMENTATION-CHECKLIST.md  
 Related: RFC-0007 (Frozen), IMP-0029 (Approved), IMP-0030 (Approved)  
 Blocked: RFC-0020 (Draft), ADR-0006/ADR-0007 (Draft), OS-DATA-0001 (BLOCKED)
 
@@ -178,3 +178,30 @@ Em 2026-12-09 o usuário solicitante declarou expressamente: **“EU AUTORIZO A 
 - `MERGE_DEPLOY_MIGRATIONS`: `NOT_AUTHORIZED_BY_THIS_RECORD`.
 
 Este registro não afirma que o responsável submeteu uma revisão independente ou que a identidade foi comprovada por assinatura digital externa. As regras vigentes de RFC-0099 continuam aplicáveis. A documentação do escopo está concluída **para encaminhamento**, mas a transição normativa e a execução de código financeiro permanecem bloqueadas até os sign-offs e autorizações específicos.
+
+## 12. Compatibilização da aprovação com RFC-0099 v1.1 — FIN-002B
+
+**Tipo de revisão concluída:** `OWNER_REVIEW_PREPARATION_WITH_AI_ASSISTANCE`; artefato `docs/audits/OS-FIN-001-CROSS-REVIEW-RFC-0099-V1.1.md`. Não há revisor humano externo obrigatório por padrão segundo a emenda normativa vigente na `main`, nem foi produzido parecer de terceiro. Os requisitos históricos em §§8–11 foram escritos antes da emenda e permanecem somente como rastreabilidade onde exigiam revisão externa ou ratificação por outros.
+
+### 12.1 Limite de decisão
+
+Este IMP v0.3 está **em Review** para deliberação do proprietário. A aprovação expressa da **RFC-0022 v0.4** deve preceder a aprovação deste IMP. Após isso, a implementação poderá ser autorizada **explicitamente**, limitada a `apps/admin`, sem gravações, valores financeiros reais, login financeiro, tenant funcional, APIs, endpoints mutativos, banco, migrações ou deploy.
+
+O proprietário poderá acumular os papéis de projeto, Architecture Owner e RFC Owner; se revisar o próprio documento com apoio de IA, registrar `OWNER_SELF_REVIEW_WITH_AI_ASSISTANCE`, não `INDEPENDENT_HUMAN_REVIEW`.
+
+### 12.2 Decisão esperada do proprietário
+
+Objeto exato: **aprovar a RFC-0022 v0.4 (somente arquitetura interna) e o IMP-FIN-002B v0.3 (somente prévia de interface sem dados reais), e autorizar Codex a implementar em branch/PR Draft separados, sem merge, migrations, deploy ou servidores**.
+
+Essa decisão pode ser dada em uma única manifestação expressa, mas deve identificar que a aprovação do documento e a autorização de implementação são ações distintas. Registrar SHA final do PR de referência no ato da decisão. A autorização **não** desbloqueia FIN-004, backend financeiro ou cadastro de negócios reais.
+
+### 12.3 Critérios técnicos que não devem ser atenuados
+
+1. O FIN-002B deve ser **visualmente coerente** com o Admin existente e reutilizar o `AppShell`.
+2. Todos os valores devem permanecer **“Sem dados”**, sem mascarar ausência de registros com zero.
+3. Nenhuma identidade de negócio ou dados de terceiros são presumidos a partir de rótulos.
+4. Nenhum filtro visual equivale a autenticação/tenancy ou autoriza leitura/gravação.
+5. As dez verificações `FIN-PREV-01` a `FIN-PREV-10`, incluindo ausência de APIs, storage e links falsos, serão executadas **somente após autorização de código**, sem declarar testes já concluídos.
+6. Relatório, diff, testes, CI e revisão técnica do PR de implementação precedem **outra autorização humana para merge**.
+
+**Status final deste plano:** `TECHNICALLY_REVIEWED; OWNER_DECISION_PENDING; IMPLEMENTATION_NOT_AUTHORIZED`.
