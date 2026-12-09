@@ -20,10 +20,10 @@ O objetivo da plataforma e funcionar como um sistema operacional empresarial ext
 RFC
  |
  v
-Architecture Review
+Owner Cross Review tecnico (IA e testes, com conflito declarado)
  |
  v
-Approved
+Aprovacao humana expressa do proprietario
  |
  v
 IMP
@@ -34,6 +34,19 @@ Tests
  v
 Release
 ```
+
+## Governanca de mantenedor unico — emenda prospectiva
+
+> **Ativacao:** esta secao acompanha a emenda da RFC-0099 v1.1 no PR #16. **Somente sera normativa quando a emenda for integrada a `main`**. Antes disso, a RFC-0099 v1.0 vigente prevalece.
+
+- O usuario proprietario do Veltryx OS e **decisor humano final** para arquitetura, produto e riscos.
+- ChatGPT e Codex prestam **analise tecnica assistida**, executam tarefas autorizadas e documentam verificacoes; **nao** simulam assinatura humana ou reviewer externo.
+- Para RFC/ADR/IMP, o `Cross Review` tecnico deve verificar compatibilidade, contratos, dependencia, riscos e seguranca, e pode ser feito pelo proprietario com apoio de IA. Declarar `OWNER_SELF_REVIEW_WITH_AI_ASSISTANCE`; nao alegar `INDEPENDENT_HUMAN_REVIEW`.
+- Revisor humano externo deixa de ser requisito **por padrao** apos a vigencia da emenda, salvo obrigacao aplicavel ou decisao adicional do proprietario.
+- Registre decisoes materiais do proprietario com objeto, versao/SHA, data e risco. Na falta dessa evidencia, mantenha o status pendente.
+- **Aprovacao de escopo, autorizacao de implementacao, autorizacao de merge e autorizacoes de migrations/deploy sao distintas**; nenhuma pode ser inferida automaticamente. Prazos e trabalhos documentais sem efeito operacional podem seguir sem pedir confirmacao a cada passo.
+- G0 editorial; G1 interface local; G2 arquitetura/contratos; G3 dados reais, tenancy, credenciais, pagamentos e servidores. Quanto maior o risco, mais evidencia, testes negativos, rollback e autorizacao expressa exigir.
+- RFC-0020, ADR-0006/0007 e OS-DATA-0001 permanecem bloqueados ate decisoes especificas, independentemente da emenda.
 
 ## Regras
 
@@ -92,7 +105,7 @@ Implementacoes somente serao concluidas quando:
 - IMP atendida quando aplicavel;
 - testes executados;
 - documentacao atualizada;
-- revisao concluida;
+- revisao tecnica documentada e decisao humana registradas conforme a governanca vigente;
 - checklist aprovado;
 - contratos preservados;
 - nenhuma dependencia proibida introduzida.
