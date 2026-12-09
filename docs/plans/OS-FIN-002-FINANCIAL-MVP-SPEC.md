@@ -2,8 +2,8 @@
 
 Status: DRAFT / DESIGN ONLY  
 Data: 2026-12-09  
-Parent: RFC-0022 v0.3 (Draft), PR #21  
-Governança: RFC-0099 (Approved)  
+Parent: RFC-0022 v0.4 (Review), PR #21  
+Governança: RFC-0099 v1.1 (Approved — owner-led)  
 Dependências bloqueadas: RFC-0020 (Draft), ADR-0006/0007 (Draft), OS-DATA-0001 (BLOCKED)
 
 > Este é um **plano técnico para revisão**, não um IMP aprovado nem autorização para criar módulo financeiro funcional. Não contém valores reais, acesso bancário, login, autorização, banco, migrations, deploy ou alteração de Kernel.
@@ -145,15 +145,15 @@ Ordem recomendada: **FIN-002B interface de estado vazio → FIN-003 domínio pur
 - [x] Escopo do Financeiro interno alinhado à RFC-0022 v0.2.
 - [x] Telas, entidades candidatas e cenários negativos propostos.
 - [x] Limites de Core, administração, estrutura jurídica, dados de terceiros e persistência explícitos.
-- [ ] Revisão e decisão arquitetural sobre o recorte.
-- [ ] Aprovação formal de RFC-0022 e IMPs de implementação.
+- [x] Cross Review técnico assistido sobre o recorte documentado sob RFC-0099 v1.1 (sem parecer humano independente).
+- [ ] Aprovação específica do proprietário para RFC-0022 e IMP-FIN-002B, mais autorização de implementação separada.
 - [ ] Execução de testes de código (nenhum código produzido nesta tarefa).
 
 **Resultado:** `DESIGN_READY_FOR_REVIEW`, não `IMPLEMENTATION_APPROVED`.
 
 ## 11. Alinhamento ao parecer consultivo incorporado
 
-A RFC-0022 v0.3 (§18) e o IMP-FIN-002B v0.2 (§9–10) incorporam integralmente, **em nível documental**, os achados F-01–F-07 do [parecer técnico registrado no PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502).
+A RFC-0022 v0.4 (§§18–20) e o IMP-FIN-002B v0.3 (§§9–12) incorporam integralmente, **em nível documental**, os achados F-01–F-07 do [parecer técnico registrado no PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502).
 
 Para esta especificação:
 - `FIN-002B` é prévia estática do Admin, não módulo financeiro em funcionamento, autenticação ou acesso à infraestrutura.
@@ -164,3 +164,11 @@ Para esta especificação:
 - Aprovação normativa e Cross Review humano continuam pendentes; RFC-0020, ADR-0006/0007 e OS-DATA-0001 permanecem nos respectivos estados de bloqueio.
 
 **Fechamento:** `DESIGN_DOCUMENTATION_ALIGNED; IMPLEMENTATION_AND_FORMAL_APPROVAL_PENDING`.
+
+## 12. Estado atual de revisão sob a governança v1.1
+
+O `Cross Review` técnico assistido consta de `docs/audits/OS-FIN-001-CROSS-REVIEW-RFC-0099-V1.1.md`. O projeto tem proprietário humano como decisor final; ChatGPT/Codex apoiam tecnicamente e não se apresentam como segundo revisor humano independente. A dispensa de reviewer externo obrigatório prevista na RFC-0099 v1.1 **não altera os critérios de segurança ou autorizações operacionais**.
+
+O Financeiro em dados reais ainda exige decisões separadas sobre autenticação/autorização, titularidade, persistência e testes de isolamento. A prévia FIN-002B pode ser a primeira implementação somente **após** aprovação específica do proprietário da RFC e do IMP, com execução em branch/PR próprios e sem merge/deploy automáticos.
+
+**Estado:** `DESIGN_REVIEWED; OWNER_APPROVAL_PENDING; FIN-002B_NOT_IMPLEMENTED`.
