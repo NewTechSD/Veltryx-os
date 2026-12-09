@@ -1,12 +1,12 @@
 # RFC-0099: Architecture Governance do Veltryx OS
 
 Status: Approved  
-Version: 1.0  
+Version: 1.1 (emenda aprovada pelo proprietario; eficacia apenas apos integracao na main)  
 Type: RFC de governanca  
-Owner: Architecture Team  
-Reviewers: Architecture Review  
+Owner: Proprietario do projeto Veltryx OS (decisor humano; autodesignacao e acumulacao de funcoes declaradas)  
+Reviewers: Revisao tecnica documentada por ChatGPT/Codex e CI; revisao humana externa facultativa, sem alegar independencia inexistente  
 Created: 2026-08-03  
-Last Updated: 2026-08-03  
+Last Updated: 2026-12-09  
 Depends On: RFC-0001, RFC-0002, RFC-0003, RFC-0004, RFC-0005, RFC-0006, RFC-0007  
 Impacts: All RFCs, ADRs, IMPs, Technical Specifications, Documentation  
 Supersedes: None
@@ -36,6 +36,61 @@ Supersedes: None
 22. [Decisoes Arquiteturais](#22-decisoes-arquiteturais)
 23. [Riscos](#23-riscos)
 24. [RFCs Relacionadas](#24-rfcs-relacionadas)
+
+## 0. Emenda expressa para mantenedor unico — decisao do proprietario em 2026-12-09
+
+**Eficacia:** este texto integra a proposta de emenda da RFC-0099 v1.1 no PR #16 e **so entra em vigor apos merge na branch `main`**. Ate la, a RFC-0099 v1.0 publicada na `main` prevalece. Este registro e uma **autorizacao humana do proprietario do projeto para a alteracao da governanca**; nao e um parecer humano independente nem uma certificacao de identidade civil. A decisao foi comunicada na conversa pelo responsavel e incorporada por assistencia de IA, com fonte, limites e conflito declarados em `docs/governance/OS-GOV-OWNER-001-OWNER-DECISION.md`.
+
+### 0.1 Escopo e autoridade
+
+Aplica-se ao **Veltryx OS de administracao interna dos negocios do proprietario**, desenvolvido por um unico responsavel com apoio de ChatGPT e Codex. O **proprietario humano e autoridade final** para requisitos, RFC/ADR/IMP, riscos aceitos, revisao de arquitetura, autorizacao de implementacao, merge e operacoes. Pode acumular formalmente os papeis de projeto, Architecture Owner, RFC Owner, implementador e mantenedor, registrando `OWNER_SELF_APPROVAL` e seus conflitos. O uso da conta GitHub `NewTechSD` com privilegio administrativo prova capacidade no repositorio, nao identidade civil.
+
+ChatGPT e Codex sao **apoio tecnico e revisao assistida por IA**, sem autoridade para assinar como pessoa, simular parecer independente ou executar acoes fora de escopo. A obrigacao de apresentar riscos, alternativas, evidencias e bloqueios tecnicos permanece.
+
+### 0.2 Mudanca normativa explicita de revisao e aprovacao
+
+**Substitui especificamente**, no caso de mantenedor unico, a exigencia de um **segundo revisor humano independente** antes de cada decisao arquitetural. O `Cross Review` tecnico dos §§11–12 **continua obrigatorio como processo de verificacao de compatibilidade**, mas pode ser realizado pelo proprietario com analise assistida por IA e evidencias automatizadas. Seu resultado deve ser nomeado `OWNER_SELF_REVIEW_WITH_AI_ASSISTANCE`, **nunca `INDEPENDENT_HUMAN_REVIEW`**. A revisao independente externa passa a ser **facultativa por padrao**, salvo obrigacao legal, contratual, regulatoria ou decisao expressa posterior do proprietario.
+
+Para RFCs/IMPs, a decisao final do proprietario deve ser **expressa, datada, vinculada a versao e commit do objeto e registrada antes de mudar status**. Uma mensagem generica `continue` nao equivale a consentimento para migracao, deploy, movimentacao financeira ou mudança de regra de seguranca. O modelo nao permite que IA assine como proprietario.
+
+### 0.3 Classificacao proporcional ao risco
+
+| Classe | Exemplos | Evidencia e gates minimos |
+| --- | --- | --- |
+| G0 Editorial | ortografia, textos e documentos sem mudanca normativa | diff, rastreabilidade, verificacao quando aplicavel; sem aprovacao externa |
+| G1 Admin local | preview, UI sem dados reais ou operacoes sensiveis | escopo/IMP aplicavel, testes, lint/typecheck/build, verificacao assistida, aprovacao de implementacao pelo proprietario |
+| G2 Estrutural | contratos, modulo novo, dominio, dependencia publica, alteracao de RFC | RFC/ADR/IMP, matriz de compatibilidade e Cross Review tecnico documentado, autorizacao humana expressa e PR |
+| G3 Dados/operacao critica | tenants, dinheiro real, credentials, bancos, migrations, deploy, servidor | modelo de ameacas, controles de seguranca, testes negativos, backups/restore/rollback e **autorizacoes humanas especificas, separadas por ambiente e operacao** |
+
+Em mais de uma classe, prevalece a maior. A dispensa de revisor externo **nao dispensa** teste, seguranca, contratos, migracoes auditadas ou aprovacoes especificas. Quando o risco exigir conhecimento especializado, recomendar avaliacao profissional, preservando a decisao humana e as obrigacoes aplicaveis.
+
+### 0.4 Fluxo e gates de acao
+
+```text
+Objetivo do proprietario
+   -> Analise de impacto e riscos por ChatGPT/Codex
+   -> Decisao expressa do proprietario sobre arquitetura/escopo
+   -> Implementacao autorizada em branch
+   -> Testes, CI e Cross Review tecnico documentado
+   -> Decisao expressa e separada de MERGE
+   -> Decisao expressa e separada de MIGRATIONS/DEPLOY se houver
+```
+
+Nao e exigido pedir permissao repetidamente para analise, preparacao documental e verificacoes sem efeito externo; **acoes mutativas que foram condicionadas a autorizacao especifica permanecem condicionadas**.
+
+### 0.5 Precedencia, transicao e limites
+
+Esta emenda **altera explicitamente** o significado operacional de "Architecture Review", "Reviewers" e "Cross Review" onde os §§4, 6, 10–12, 16 e 20 pressupunham times ou revisao humana independente obrigatoria no modo de mantenedor unico. Nesses pontos, **§0 prevalece** a partir da vigencia. O restante da RFC-0099 continua aplicavel. Papeis de equipe no documento tornam-se **funcoes tecnicas**, nao pessoas ficticias. A autorrevisao e sua nao independencia devem ser identificadas.
+
+**Sem efeitos retroativos:** a mudanca nao transforma PRs, RFCs ou IMPs anteriores em `Approved`. `RFC-0020`, `ADR-0006/0007` e `OS-DATA-0001` conservam seus estados e dependem de decisoes proprias, mesmo depois da adocao da governanca. Nenhum banco, migrations, implementacao financeira real ou deploy e autorizado por esta emenda. `RFC-0021` permanece uma proposta de procedimento auxiliar ate sua aprovacao especifica ou decisao de arquivamento.
+
+**Impacto:** fluxo humano de aprovacao/revisao (mudanca normativa G2); nenhuma alteracao de interfaces de software, contratos publicos, schema, dependencias, comportamento runtime, endpoints ou dados.
+
+### 0.6 Registro do risco e opcao de reversao
+
+**Risco assumido:** ausencia de segundo parecer humano independente pode deixar erros arquiteturais, de seguranca ou governanca sem deteccao. **Mitigacao:** evidencias verificaveis, testes automatizados e negativos, comparacao com contratos, checklist de compatibilidade, registro transparente do conflito, recomendacao de consultoria externa para casos de alta criticidade e possibilidade de suspender o fluxo mediante nova decisao expressa do proprietario. **Reversao:** nova emenda revoga esta secao e restaura os gates anteriores prospectivamente; preservar trilha de auditoria.
+
+---
 
 ## 1. Visao Geral
 
@@ -434,7 +489,7 @@ Aprovacao nao significa que a implementacao existe. Aprovacao significa que o co
 
 ## 12. Cross Review
 
-Cross Review e a revisao obrigatoria de uma nova RFC contra RFCs aprovadas, ADRs relacionadas e contratos publicos existentes.
+Cross Review e a revisao obrigatoria de uma nova RFC contra RFCs aprovadas, ADRs relacionadas e contratos publicos existentes. **No regime de mantenedor unico, aplica-se a regra de §0.2: Cross Review tecnico documentado, executavel pelo proprietario com IA, sem exigencia padrao de reviewer humano independente.**
 
 Toda nova RFC deve responder:
 
@@ -563,6 +618,7 @@ Governanca arquitetural deve ser auditavel.
 
 Cada mudanca material deve registrar:
 
+- natureza do parecer (independente, self-review, assistido por IA), conflito e base da autorizacao conforme §0;
 - data;
 - autor;
 - owner;
@@ -682,9 +738,9 @@ Checklist obrigatorio para toda RFC:
 - [ ] A RFC avalia forward compatibility.
 - [ ] A RFC identifica breaking changes ou declara que nao existem.
 - [ ] A RFC define estrategia de migracao quando necessario.
-- [ ] A RFC passou por Cross Review.
+- [ ] A RFC passou por Cross Review tecnico, com independencia (ou ausencia dela) declarada conforme §0.2.
 - [ ] A RFC possui owner.
-- [ ] A RFC possui reviewers.
+- [ ] A RFC identifica o responsavel pelo review e seu tipo real; no modelo de mantenedor unico, nao inventar reviewer externo.
 - [ ] A RFC esta pronta para status Review ou Approved.
 
 ## 21. Glossario
