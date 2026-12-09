@@ -1,6 +1,6 @@
 # OS-GOV-OWNER-001 — Proposta de governança direta do proprietário
 
-Status: PROPOSTA PARA DECISÃO DO PROPRIETÁRIO (não vigente)  
+Status: DIRETRIZ APROVADA PELO PROPRIETÁRIO — ADOÇÃO NORMATIVA PENDENTE DE MERGE EM MAIN  
 Data: 2026-12-09  
 Relacionados: RFC-0099 (Approved), RFC-0021 (Draft, PR #16), PR #21 (RFC-0022), issues #17, #18 e #22  
 Contexto: o usuário declarou que desenvolve e administra o Veltryx OS apenas com assistência de IA, para gestão dos próprios negócios.
@@ -77,8 +77,6 @@ A alteração seria **prospectiva** (a partir do commit de adoção); PRs anteri
 
 **A preparação desta proposta não equivale à aprovação ou à implementação da mudança de governança.**
 
-## 7. Pergunta de decisão ao proprietário
+## 7. Decisão do proprietário recebida
 
-> **Você aprova oficialmente o modelo de mantenedor único: você como decisor final, ChatGPT/Codex como apoio técnico, sem Cross Review humano independente obrigatório, preservando testes e suas autorizações separadas para merge, migrations e deploy? E autoriza preparar e publicar a emenda correspondente à RFC-0099 para sua confirmação final?**
-
-Esta decisão precisa ser explícita porque muda uma regra atualmente `Approved`. Não impor novo requisito de revisor para **formular** esta emenda; a incompatibilidade deve ser documentada de forma transparente.
+O proprietário respondeu expressamente **“SIM APROVO”** à pergunta de adoção do modelo. A decisão está documentada em `docs/governance/OS-GOV-OWNER-001-OWNER-DECISION.md`, com conflito de autorrevisão e limites de evidência. O documento de norma correspondente é a proposta de emenda `rfc/RFC-0099-architecture-governance.md` v1.1 no PR #16. **Não está vigente até merge na `main`**; não foi autorizado merge, deploy ou migrations por esta confirmação.
