@@ -1,7 +1,7 @@
 # RFC-0021: Governança Auditável para Mantenedor Único
 
 Status: Draft  
-Version: 0.3  
+Version: 0.4  
 Type: RFC de governança — proposta, sem efeito normativo  
 Owner: Architecture Team (titularidade individual sujeita à confirmação de governança)  
 Reviewers: Architecture Review — PENDING; demais owners afetados — PENDING  
@@ -384,3 +384,27 @@ A manifestação de apoio e encaminhamento da proposta foi publicada como [comen
 5. Não alterar nem desbloquear RFC-0020, ADR-0006/0007 ou OS-DATA-0001 por consequência desta RFC.
 
 **Nenhuma decisão acima está aprovada enquanto RFC-0021 não concluir o lifecycle da RFC-0099.**
+
+## 19. Decisao do proprietario e vinculo com a emenda RFC-0099 v1.1
+
+Em **2026-12-09**, o responsavel pelo Veltryx OS decidiu expressamente adotar **governanca de mantenedor unico**, com autoridade final humana do proprietario e ChatGPT/Codex como apoio tecnico. Foi informado o uso interno para seus negocios e a ausencia de uma equipe adicional de arquitetura. A decisao esta transcrita em `docs/governance/OS-GOV-OWNER-001-OWNER-DECISION.md`. **Evidencia:** declaracao do usuario na conversa, sem atribuicao de parecer a terceiro.
+
+Essa manifestacao **supera a premissa de processo com multiplos times** e aprova o encaminhamento de uma **emenda expressa** da RFC-0099 v1.1. Como as secoes anteriores desta RFC-0021 v0.3 pressupunham a obrigacao de segundo revisor humano da RFC-0099 v1.0, a solucao escolhida foi **alterar a RFC-0099 explicitamente** (em vez de fingir que esta RFC subordinada poderia dispensar a regra vigente). A emenda e a transcricao estao no mesmo PR #16.
+
+### 19.1 Deliberacao e conflito documentado
+
+- `OWNER_BUSINESS_AND_GOVERNANCE_DIRECTION`: **APPROVED BY OWNER STATEMENT**.
+- `SECOND_INDEPENDENT_REVIEWER_DEFAULT`: **REMOVED ONLY PROSPECTIVELY WHEN RFC-0099 v1.1 IS MERGED INTO MAIN**.
+- `ARCHITECTURE_CROSS_REVIEW`: permanece obrigatorio como **verificacao tecnica documentada** pelo proprietario assistido por IA, explicitamente **nao independente**.
+- `OWNER_SELF_APPROVAL_CONFLICT`: **DECLARED/ACCEPTED BY OWNER**; risco compensado com testes, evidencias, rastreabilidade e gates por classe.
+- `RFC_0021_STATUS`: **Draft**, ainda nao e fonte normativa principal; regras aplicaveis apos adocao constam da RFC-0099 v1.1.
+- `RFC_0099_v1_1_EFFECTIVENESS`: **PENDING_MAIN_MERGE**; ate entao prevalece v1.0 da main.
+- `MERGE_MIGRATION_DEPLOY_AUTHORIZATION`: **SEPARATE; NOT_GRANTED BY THIS DECISION**.
+
+### 19.2 Precedencia e trabalho futuro
+
+**Depois da emenda vigorar**, as propostas G0–G3 desta RFC-0021 podem ser aprovadas como procedimento auxiliar ou arquivadas como historico; nao criam segundo gate de reviewer externo que contradiga a escolha do proprietario. Antes da vigencia, as secoes anteriores desta RFC continuam **propostas** sem poderes para modificar a RFC-0099 v1.0.
+
+A decisao de governanca **nao ratifica retroativamente** RFC-0020, ADR-0006/0007, OS-DATA-0001 ou RFC-0022/FIN-002B; requer deliberacao separada do proprietario sobre cada objeto, versao e risco.
+
+**Resultado:** `OWNER_DECISION_RECORDED; RFC_0021_DRAFT; RFC_0099_AMENDMENT_AWAITING_MERGE`.
