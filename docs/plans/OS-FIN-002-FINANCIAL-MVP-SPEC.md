@@ -2,7 +2,7 @@
 
 Status: DRAFT / DESIGN ONLY  
 Data: 2026-12-09  
-Parent: RFC-0022 v0.2 (Draft), PR #21  
+Parent: RFC-0022 v0.3 (Draft), PR #21  
 Governança: RFC-0099 (Approved)  
 Dependências bloqueadas: RFC-0020 (Draft), ADR-0006/0007 (Draft), OS-DATA-0001 (BLOCKED)
 
@@ -150,3 +150,17 @@ Ordem recomendada: **FIN-002B interface de estado vazio → FIN-003 domínio pur
 - [ ] Execução de testes de código (nenhum código produzido nesta tarefa).
 
 **Resultado:** `DESIGN_READY_FOR_REVIEW`, não `IMPLEMENTATION_APPROVED`.
+
+## 11. Alinhamento ao parecer consultivo incorporado
+
+A RFC-0022 v0.3 (§18) e o IMP-FIN-002B v0.2 (§9–10) incorporam integralmente, **em nível documental**, os achados F-01–F-07 do [parecer técnico registrado no PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502).
+
+Para esta especificação:
+- `FIN-002B` é prévia estática do Admin, não módulo financeiro em funcionamento, autenticação ou acesso à infraestrutura.
+- Toda exibição usa **“Sem dados”** em vez de `R$ 0,00` quando não existem registros.
+- Rótulos de Veltryx/Açaí não presumem pessoas jurídicas distintas; RETAS/terceiros exigem evidência de titularidade e mandato antes de qualquer dado real.
+- Seletor de operação não troca tenant nem amplia permissões; `GroupView` não permite agregação de dados de outros tenants sem decisão específica.
+- Critérios negativos detalhados `FIN-PREV-01` a `FIN-PREV-10` devem ser implementados como testes no PR de código futuro, não são considerados executados agora.
+- Aprovação normativa e Cross Review humano continuam pendentes; RFC-0020, ADR-0006/0007 e OS-DATA-0001 permanecem nos respectivos estados de bloqueio.
+
+**Fechamento:** `DESIGN_DOCUMENTATION_ALIGNED; IMPLEMENTATION_AND_FORMAL_APPROVAL_PENDING`.
