@@ -1,7 +1,7 @@
 # RFC-0021: Governança Auditável para Mantenedor Único
 
 Status: Draft  
-Version: 0.2  
+Version: 0.3  
 Type: RFC de governança — proposta, sem efeito normativo  
 Owner: Architecture Team (titularidade individual sujeita à confirmação de governança)  
 Reviewers: Architecture Review — PENDING; demais owners afetados — PENDING  
@@ -298,6 +298,79 @@ Referências:
 - `docs/governance/OS-PHASE-02-ARCHITECTURE-OWNER-DECISION.md`
 - `docs/governance/OS-PHASE-02-REVIEW-SIGNOFF.md`
 - `docs/plans/OS-DATA-0001-EXECUTION-GATE.md`
+
+## 17. Ajustes propostos após parecer técnico consultivo
+
+**Origem:** [parecer técnico assistido no PR #16](https://github.com/NewTechSD/Veltryx-os/pull/16#issuecomment-7560372122). As recomendações F-01 a F-08 são contribuições de `AI_ASSISTED_ANALYSIS`, sem constituir sign-off humano. Os controles abaixo permanecem **propostos**, sem adoção normativa.
+
+### 17.1 Criticidade versus operação (F-03)
+
+O eixo G0–G3 mede **impacto e criticidade**, enquanto marcadores de execução indicam **autorização e evidência obrigatórias**. Um PR pode ter múltiplos marcadores, independente da classe de risco:
+
+| Marcador proposto | Quando aplicar | Controle que não pode ser dispensado |
+| --- | --- | --- |
+| `REQUIRES_DEPLOY_AUTH` | Qualquer publicação ou atualização de ambiente | Autorização operacional expressa para o ambiente |
+| `REQUIRES_MIGRATION_AUTH` | Evolução de esquema ou dados | Gate de migrations, reversibilidade, backup/restore quando pertinente |
+| `REQUIRES_SECURITY_REVIEW` | Mudança de autenticação, permissões, segredos, dados pessoais ou escopo tenant | Avaliação de ameaças e reviews exigidos por normas vigentes |
+| `REQUIRES_RFC_CROSS_REVIEW` | Mudança que exige RFC sob RFC-0099 | Cross Review e demais pareceres normativos |
+| `REQUIRES_PRODUCTION_GATE` | Mudança que atinge ambiente de produção | Gate específico de produção, sem inferir autorização de merge |
+
+**Precedência:** marcadores **adicionam** controles, jamais removem obrigação existente. Riscos reais de vazamento entre tenants, credenciais comprometidas ou migrations destrutivas continuam G3; uma mudança funcional G1 com deploy rotineiro continua sujeita à autorização de deploy. Os exemplos TC-12/18 devem ser lidos com esse princípio, sem reinterpretar retroativamente regras vigentes.
+
+### 17.2 Exercícios reproduzíveis de governança (F-04)
+
+Antes de eventual adoção, a pessoa responsável por conferir o piloto deverá executar e **registrar** uma simulação de classificação para TC-03, TC-05, TC-08, TC-10, TC-12, TC-17, GOV-N03, GOV-N04, GOV-N06 e GOV-N07, com:
+
+1. contexto/condições iniciais e diff ou descrição sintética;
+2. classe e marcadores de autorização esperados;
+3. pessoa examinadora, data, SHA da versão dos casos e conflitos;
+4. evidência produzida, decisão `PASS`, `FAIL` ou `BLOCKED` e motivo;
+5. tratamento de divergências e reteste.
+
+Não declarar esses casos executados por sua mera documentação. Os exercícios do processo não substituem testes reais de integração, segurança, RLS ou E2E.
+
+### 17.3 Independência e conflitos de reviewer (F-05)
+
+O registro de parecer deve identificar: identidade/conta; mandato e base documental; expertise no escopo; autoria/contribuições anteriores no assunto; vínculo econômico ou contratual com o responsável; interesse no resultado; parentesco ou relações relevantes quando voluntariamente declarados e pertinentes; versão/SHA efetivamente revisado; limitações; decisão e data. Dados pessoais sensíveis não devem ser exigidos ou publicados em issues públicas.
+
+**Independência é avaliada, não presumida**: contratar alguém não torna automaticamente sua análise independente; vínculos não são proibição automática, mas exigem declaração e avaliação competente. Se o mandato formal ou a independência não puderem ser demonstrados, registrar `CONSULTATIVE_REVIEW` ou `PENDING`, não `INDEPENDENT_REVIEW`.
+
+### 17.4 Piloto sugerido — sem aprovação (F-06)
+
+Parâmetros **candidatos para decisão futura**, substituindo nenhum valor `PENDING` da seção 12:
+
+| Parâmetro | Referência sugerida | Situação normativa |
+| --- | --- | --- |
+| Duração | 30 dias a partir de data de vigência aprovada | `PENDING` |
+| Amostra | Pelo menos 10 PRs com casos de mais de uma classe, se houver alterações elegíveis | `PENDING` |
+| Completude de decisões/conflitos | 100% dos PRs incluídos com campos obrigatórios identificados | `PENDING` |
+| Violação de gate G2/G3 | Tolerância zero para integração ou execução sem gate aplicável | Gate vigente preservado |
+| Auditoria | Avaliação final por pessoa designada, com parecer e plano de ação | `PENDING` |
+| Resposta a falhas | Suspensão do piloto em falha grave; registro e correção de desvios documentais | `PENDING` |
+
+Se o período não produzir amostra suficiente, não presumir aprovação; deliberar extensão ou encerramento. Os valores acima não entram em vigor sem ato competente.
+
+### 17.5 Integridade, retenção e referência de evidências (F-07)
+
+Propor links permanentes para commits, checks e decisões; preservar histórico de edições; corrigir parecer material por nova manifestação rastreável; **não publicar tokens, segredos, dados pessoais ou documentos societários sensíveis** em PRs/issues. Retenção, acesso a evidências privadas e descarte deverão seguir política aplicável definida antes de adoção; não presumir política inexistente.
+
+### 17.6 Rastreabilidade do parecer (F-08) e condições não resolvidas (F-01/F-02)
+
+O relatório de revisão preliminar corresponde à RFC v0.1 e é histórico. O relatório consolidado corresponde à v0.2; o [parecer consultivo no PR #16](https://github.com/NewTechSD/Veltryx-os/pull/16#issuecomment-7560372122) também analisou v0.2. **Esta versão v0.3 precisa de nova verificação de conteúdo e novo CI no seu SHA**, sem reaproveitar assinatura anterior.
+
+A preferência por modelo aditivo subordinado à RFC-0099 **continua proposta, não decidida**. Ratificação do Architecture Owner, mandato de reviewers, conflitos, Cross Review humano e decisão de autoridade competente permanecem `PENDING` e bloqueiam aprovação normativa.
+
+### 17.7 Manifestação do responsável — espaço reservado, sem assinatura
+
+O responsável declarou na conversa do projeto sua intenção de assinar pessoalmente. Isso **não** significa assinatura efetiva deste texto nem aceitação de parecer humano independente.
+
+- Identificação e conta do signatário: `PENDING_SIGNATURE`
+- Texto e alcance da manifestação: `PENDING_SIGNATURE`
+- Data e URL do comentário assinado pessoalmente: `PENDING_SIGNATURE`
+- Parecer independente obrigatório: `PENDING`
+- Aprovação e efeito normativo desta RFC: `NOT_APPROVED`
+
+Uma declaração pessoal do responsável pode registrar que **propõe** a RFC-0021 e aceita submetê-la ao procedimento vigente, sem se autoconceder poderes de Architecture Reviewer nem transitar a RFC para `Approved`.
 
 ## 17. Decisões propostas
 
