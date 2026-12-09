@@ -1,7 +1,7 @@
 # RFC-0021: Governança Auditável para Mantenedor Único
 
 Status: Draft  
-Version: 0.1  
+Version: 0.2  
 Type: RFC de governança — proposta, sem efeito normativo  
 Owner: Architecture Team (titularidade individual sujeita à confirmação de governança)  
 Reviewers: Architecture Review — PENDING; demais owners afetados — PENDING  
@@ -111,6 +111,18 @@ A RFC-0099 §§2, 4, 6, 10–12, 16 define Architecture/RFC First, lifecycle, ow
 
 Esta tabela é análise da proposta, não um parecer assinável de Cross Review.
 
+### Delimitação normativa proposta — decisão P1
+
+**Proposta preferencial para discussão:** a RFC-0021 seria **aditiva e subordinada** à RFC-0099, regulamentando classificação de risco, documentação, transparência de autoverificação e evidências de auditoria. Não propõe eliminar Cross Review, redistribuir mandatos ou converter autoavaliação em avaliação independente.
+
+- **Poderia ser detalhado nesta RFC:** critérios de classificação G0–G3, campos mínimos de PR, evidências técnicas e regras de escalonamento que **não** afrouxem a RFC-0099.
+- **Exigiria alteração normativa separada e expressa:** dispensar ou substituir review requerido; mudar autoridade de aprovação; autorizar um autor a contar seu próprio parecer como independente; relaxar requisitos de tenancy, segurança, produção ou gates de OS-DATA-0001.
+- **Regra de precedência:** em conflito, RFC-0099 e registros normativos em vigor prevalecem; RFC-0021 não é exceção nem mecanismo de ratificação.
+- **Impacto em contratos públicos:** nenhum contrato de software é alterado. Efeitos futuros sobre papéis e aprovação exigirão análise normativa e Cross Review.
+- **Decisão P1:** escolher formalmente entre adoção aditiva subordinada (recomendada na elaboração) ou intenção de emenda normativa; **PENDING**.
+
+Este esclarecimento não resolve a competência ou independência de revisores.
+
 ## 6. Papéis, identidade e conflitos
 
 | Função | Atividade admissível na proposta | Restrição |
@@ -195,6 +207,21 @@ Ações emergenciais limitadas à contenção sob autorização operacional já 
 
 Enquanto `RFC-0021` estiver `Draft` ou `Review`, seu conteúdo é apenas proposta.
 
+### Plano piloto proposto — parâmetros ainda pendentes
+
+Adoção será prospectiva, não retroativa, e nenhuma regra será aplicada antes de aprovação. O ato competente deverá preencher:
+
+| Parâmetro | Critério proposto | Estado |
+| --- | --- | --- |
+| Início e data de vigência | Decisão explícita e referência no repositório | **PENDING** |
+| Período piloto | Duração, quantidade mínima de PRs e condições de encerramento | **PENDING** |
+| Responsável pela amostragem | Pessoa com papel verificado para auditar registros e classificação | **PENDING** |
+| Métrica de qualidade | PRs com evidência completa, falhas, reclassificações e tempo de review | **PENDING** |
+| Reavaliação | Data, relatório, correções e critério de continuidade | **PENDING** |
+| Reversão | Suspensão do novo fluxo com retorno à RFC-0099 e preservação do histórico | **PENDING** |
+
+Estes parâmetros são proposta, não decisões já tomadas.
+
 Caso venha a ser `Approved` por processo legitimamente verificado:
 
 1. Publicar decisão e sua compatibilidade com RFC-0099, incluindo interpretação dos papéis e o escopo das regras.
@@ -218,6 +245,18 @@ Caso venha a ser `Approved` por processo legitimamente verificado:
 
 ## 14. Critérios para eventual aprovação
 
+### Gate de competência e prevenção da circularidade — P0
+
+Esta sequência exige comprovação **pela governança vigente**, não é um caminho automático criado pela RFC-0021:
+
+1. **Corroborar a autoridade de nomeação:** juntar evidência verificável de quem pode ratificar o Architecture Owner e concluir o registro próprio; manter `PENDING` quando ausente.
+2. **Identificar reviewers:** registrar conta, mandato, qualificação, conflitos e competência para revisar a RFC-0021 sob a RFC-0099 vigente.
+3. **Obter Cross Review humano:** avaliar impactos em RFC-0099, segurança, contratos, lifecycle e acúmulo de funções; colher pareceres datados e links.
+4. **Resolver divergências:** sem legitimidade demonstrada para o processo, manter `BLOCKED_FOR_NORMATIVE_APPROVAL`; nunca inventar regra de autoaprovação.
+5. **Deliberar separadamente:** só após evidências e decisão competente avaliar `Draft → Review → Approved`, com data de vigência prospectiva. Merge documental não efetiva isso.
+
+**Todos os requisitos permanecem PENDING.** Nem esta redação nem análise por IA constitui sua comprovação.
+
 A RFC-0021 somente poderá progredir em seu lifecycle mediante:
 
 - [ ] Owner e autoridade de decisão verificados.
@@ -236,7 +275,9 @@ Todos os itens permanecem **PENDING**. CI aprovado ou merge documental não marc
 
 **Riscos:** autovalidação, escopo mal classificado, fraqueza de segregação, excesso de burocracia, falsa segurança em CI/IA, decisões retroativas e aprovação da própria regra.
 
-**Questões abertas:** qual é a autoridade verificável para ratificar o Architecture Owner; quais papéis podem acumular-se; como designar revisores independentes; como evitar aprovação circular da norma de governança; qual threshold exige parecer externo; qual será o custo operacional e período de revisão piloto.
+**Questões abertas:** qual é a autoridade verificável para ratificar o Architecture Owner; quais papéis podem acumular-se; como designar revisores independentes; como evitar aprovação circular da norma de governança; qual limiar exige parecer externo; qual será o custo operacional e período de revisão piloto.
+
+**P0 não resolvidos:** ratificação/autoridade verificável, reviewers com mandatos e Cross Review humano, deliberação por autoridade competente. **P1 parcialmente tratado em proposta:** escopo aditivo recomendado e plano piloto parametrizado, mas decisões e valores ainda não adotados. Não apresentar como concluídos.
 
 Sem respostas formalmente registradas, **a RFC permanece Draft**.
 
