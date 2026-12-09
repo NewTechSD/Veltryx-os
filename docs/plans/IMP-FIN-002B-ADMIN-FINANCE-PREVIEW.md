@@ -1,9 +1,9 @@
 # IMP-FIN-002B — Protótipo do Painel Financeiro Interno (proposta de implementação)
 
-Status: Review — owner approval and authorization for implementation pending  
+Status: Approved — owner-authorized preview implementation only, without merge/deploy  
 Version: 0.3  
 Created: 2026-12-09  
-Parent: RFC-0022 v0.4 (Review), OS-FIN-002-FINANCIAL-MVP-SPEC.md (design only)  
+Parent: RFC-0022 v0.4 (Approved by owner; PR #21 unmerged), OS-FIN-002-FINANCIAL-MVP-SPEC.md (design only)  
 Governance: RFC-0099 v1.1 (Approved on main), AGENTS.md, docs/IMPLEMENTATION-CHECKLIST.md  
 Related: RFC-0007 (Frozen), IMP-0029 (Approved), IMP-0030 (Approved)  
 Blocked: RFC-0020 (Draft), ADR-0006/ADR-0007 (Draft), OS-DATA-0001 (BLOCKED)
@@ -206,3 +206,19 @@ Essa decisão pode ser dada em uma única manifestação expressa, mas deve iden
 6. Relatório, diff, testes, CI e revisão técnica do PR de implementação precedem **outra autorização humana para merge**.
 
 **Status final deste plano:** `TECHNICALLY_REVIEWED; OWNER_DECISION_PENDING; IMPLEMENTATION_NOT_AUTHORIZED`.
+
+## 13. Aprovação específica do proprietário e autorização de implementação — 2026-12-09
+
+**Objeto aprovado:** IMP-FIN-002B v0.3, com os critérios FIN-PREV-01 a FIN-PREV-10 e as fronteiras de `apps/admin`. **Base analisada:** PR #21 HEAD anterior `447a80f7da5d31d9ea2a7d2be1c363ab0f7df2cd`, CI `48396387815` em `success`, Cross Review técnico assistido registrado em `docs/audits/OS-FIN-001-CROSS-REVIEW-RFC-0099-V1.1.md`.
+
+O proprietário respondeu expressamente **“aprovo”** à pergunta que solicitava (1) aprovação da RFC-0022 v0.4, (2) aprovação do IMP-FIN-002B v0.3 e (3) autorização para iniciar a implementação da primeira interface pelo Codex, **sem dados reais, banco, migrations, merge ou deploy**.
+
+**Registro do ato humano transcrito por IA:** `OWNER_APPROVED_IMP_FIN_002B_V0_3` e `OWNER_AUTHORIZED_PREVIEW_IMPLEMENTATION_ONLY`. A autorrevisão é identificada como `OWNER_SELF_REVIEW_WITH_AI_ASSISTANCE`, sem revisão independente fictícia. O usuário não publicou diretamente este texto via conta GitHub, e a transcrição não é apresentada como assinatura GitHub pessoal.
+
+**Pode executar:** em branch separada, criar exclusivamente a rota de preview `/financeiro` no Admin, componentes de UI, constantes apresentacionais sem valores monetários, testes e relatório. Abrir PR **Draft** de implementação para revisão, sem integrá-lo à `main`.
+
+**Não pode executar:** alterações em Kernel/Contracts, APIs financeiras reais, permissões ou tenancy, dados financeiros reais, banco de dados, ORM, migrations, deploy, alterações em servidor, pagamentos, integração de bancos ou merge de qualquer PR.
+
+**Gate de pós-implementação:** exigir `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, testes de ausência de gravações e valores fabricados, relatório técnico e posterior autorização **independente de merge**. A autorização de implementação **não desbloqueia** RFC-0020/ADR-0006/0007/OS-DATA-0001.
+
+**Estado:** `APPROVED_FOR_PREVIEW_IMPLEMENTATION_ONLY; NO_MERGE_OR_DEPLOY`.
