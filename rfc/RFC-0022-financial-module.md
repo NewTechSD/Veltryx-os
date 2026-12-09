@@ -1,160 +1,272 @@
-# RFC-0022: Módulo Financeiro do Veltryx OS (proposta)
+# RFC-0022: Veltryx Financeiro — Gestão das Empresas, Operações e Participações do Grupo (proposta)
 
 Status: Draft  
-Version: 0.1  
-Type: Domain / modular architecture proposal — no normative effect  
-Owner: Architecture Team — formal designation pending  
-Reviewers: Architecture Review, Security and Platform — PENDING  
+Version: 0.2  
+Type: RFC de domínio e arquitetura modular — proposta sem efeito normativo  
+Owner: Architecture Team — titularidade formal pendente  
+Reviewers: Architecture Review, Security e Platform — PENDING  
 Created: 2026-12-09  
+Last Updated: 2026-12-09  
 Depends On: RFC-0001, RFC-0002, RFC-0003, RFC-0004, RFC-0005, RFC-0006, RFC-0011, RFC-0015, RFC-0019, RFC-0099  
 Related To: RFC-0020 (Draft), ADR-0006 (Draft), ADR-0007 (Draft), OS-DATA-0001 (BLOCKED)  
 Supersedes: None
 
-> **Estado e limites:** esta RFC é uma proposta. Não autoriza implementação de domínio financeiro, dados reais, contas, conectores bancários, cobrança, escrituração, PostgreSQL/Prisma, migrations ou publicação. RFC-0099 continua vigente; RFC-0020, ADR-0006/0007 e OS-DATA-0001 mantêm seus bloqueios. Um PR documental e CI aprovado não significam `Approved`.
+> **Objetivo da reformulação:** desenhar o Financeiro primeiro para a gestão interna das operações e participações sob responsabilidade do mantenedor, e **não** como ERP horizontal comercializável. Um produto externo futuro será decisão própria, não pressuposto. A RFC segue `Draft`; não autoriza módulo funcional, processamento de dados financeiros reais, PostgreSQL/Prisma, migrations, acesso bancário, deployment, pagamentos ou aprovações normativas.
 
-## 1. Contexto e problema
+## 1. Contexto e unidades acompanhadas
 
-O Veltryx OS possui Kernel, Contracts, metadados e Admin Shell. A árvore `modules/` da `main` ainda não possui módulo financeiro de negócio. Precisamos de um domínio financeiro próprio que não transfira regras empresariais ao Kernel nem trate `PersistenceRecordMetadata.tenantId` como fronteira de autorização. A proposta contempla organização financeira **por empresa e por tenant**, com possibilidade futura de relatórios consolidados para grupos econômicos, sem mistura automática de dados ou saldos.
+A necessidade imediata é enxergar o dinheiro e os compromissos de **cada operação separadamente** e, quando permitido, obter uma visão gerencial integrada do conjunto. Contextos informados pelo responsável do projeto e que motivam o desenho:
 
-## 2. Objetivos
+- **Veltryx:** receitas e custos de serviços/projetos de tecnologia, contratos, recorrências e infraestrutura.
+- **Açaí Caiçara:** operação de vendas em carrinho, com recebimentos de fim de semana, caixa, estoque/custos e sazonalidade; inicialmente pode existir controle operacional mesmo que a estrutura jurídica esteja em transição.
+- **RETAS:** projeto/produto com participações econômicas acordadas; acompanhar custos, aportes, receitas, obrigações e distribuição de resultados separadamente, quando juridicamente cabível.
+- **Outros produtos e projetos:** projetos digitais, como o ecossistema REPH, somente se houver titularidade/mandato para administrá-los; não presumir que um cliente/projeto de terceiro faça parte do patrimônio ou do grupo.
+- **Veltryx Investimentos e Participações / holding pretendida:** visão de gestão de participações e capital, **sem presumir que uma holding já exista juridicamente**, que todos os negócios pertençam ao mesmo CNPJ ou que haja permissão para movimentar recursos entre eles.
 
-1. Organizar contas a pagar, contas a receber, caixa, contas financeiras e categorias.
-2. Permitir visão de vencimentos, liquidações, fluxo de caixa previsto/realizado e conciliação verificável.
-3. Prover auditabilidade e rastreabilidade de alterações financeiras.
-4. Definir isolamento por tenant e empresa, com autorização do servidor, `default deny` e princípio do menor privilégio.
-5. Prever integrações externas apenas por adaptadores específicos, com consentimento, escopo e idempotência.
-6. Preservar contratos de Kernel e manter transações/armazenamento como dependências arquiteturais explícitas.
+O sistema precisa diferenciar **entidade jurídica (CNPJ)**, **operação gerencial**, **projeto**, **unidade de negócio**, **conta financeira**, **sócio/participação** e **vínculo de propriedade**. Uma única entidade jurídica pode suportar mais de uma operação; operações distintas não passam automaticamente a ser empresas distintas. Uma relação societária proposta ou uma participação econômica contratual não equivale, por si só, a uma participação societária formal.
 
-## 3. Não objetivos do MVP proposto
+## 2. Visão de produto e critérios de sucesso
 
-- Escrituração contábil/fiscal oficial, emissão de nota fiscal, apuração tributária ou substituição de contador;
-- Open Finance, Pix, iniciação de pagamento, boletos, gateways ou execução de transferências reais;
-- Gestão patrimonial, investimentos, crédito, câmbio, folha de pagamento ou conciliação automática bancária;
-- Operações financeiras reais enquanto persistência durável e isolamento obrigatório estiverem bloqueados;
-- Alterar interfaces públicas do Kernel ou contratos de `IRepository` sem novo processo de RFC;
-- Construir sistema bancário ou conceder acesso a servidores de produção.
+**Visão:** um centro financeiro interno para decidir quanto cada operação vende, gasta, deve, tem a receber, gera de caixa e pode distribuir ou reinvestir, com perspectiva consolidada **quando autorizada e semanticamente adequada**.
 
-## 4. Fronteiras e dependências propostas
+Resultados de negócio esperados:
+
+1. Registrar receitas e despesas por operação, projeto e entidade jurídica sem duplicação.
+2. Controlar caixa, bancos, cartões/maquininhas, taxas, transferências, contas a pagar e receber.
+3. Acompanhar contratos, faturamento, recorrência, inadimplência e rentabilidade por cliente/projeto.
+4. Comparar desempenho entre operações e períodos, inclusive feriados, fins de semana e sazonalidade.
+5. Administrar orçamento, metas, reservas, compromissos, dívida e cenários de liquidez.
+6. Registrar aportes, empréstimos, retiradas, pró-labore, distribuição e participações com sua **natureza jurídica e financeira explícita**, evitando tratamento incorreto como receita/despesa operacional.
+7. Exibir resultados gerenciais individuais e consolidados, eliminando transferências internas onde a consolidação fizer sentido.
+8. Preservar auditoria, reconciliação e segregação de acesso; não produzir falsa promessa de escrituração oficial.
+
+## 3. Não objetivos e limites
+
+- **Não é**, nesta fase, um ERP multi-cliente para comercialização, marketplace de módulos, banco ou plataforma de pagamentos.
+- Não substitui contabilidade formal, assessoramento tributário, apuração fiscal, obrigações acessórias ou demonstrações contábeis certificadas.
+- Não executa Pix, boletos, transferências bancárias, crédito, compra/venda de ativos, gestão discricionária de investimentos ou Open Finance sem projeto, autorização e controles separados.
+- Não atribui direitos societários, define dividendos legais nem efetiva transferências entre CNPJs por meio da interface.
+- Não implica que negócios estejam reunidos sob uma holding constituída nem autoriza acesso aos dados de clientes sem mandato.
+- Não oferece persistência financeira real ou controle multi-tenant seguro enquanto RFC-0020, ADRs e execution gate estiverem pendentes.
+- Não modifica contratos públicos de Kernel, Runtime, Module System ou `IRepository`; novas capacidades que os alterem exigem seu próprio processo normativo.
+
+## 4. Organização conceitual do grupo
+
+| Conceito | Finalidade | Regra essencial |
+| --- | --- | --- |
+| `LegalEntity` | Pessoa jurídica real, vinculada ao CNPJ quando aplicável | Identidade jurídica não se confunde com operação nem é inferida |
+| `BusinessOperation` | Negócio, carrinho, produto ou unidade gerencial | Pode existir antes de CNPJ próprio; vínculo jurídico explícito |
+| `Project` | Contrato, produto, projeto ou centro de resultado | Só integra resultados próprios ou legitimamente administrados |
+| `GroupView` | Escopo gerencial para visualizar unidades autorizadas | Não é pessoa jurídica, conta bancária ou tenant universal |
+| `OwnershipInterest` | Participação formal ou interesse econômico contratual | Tipo, evidência, vigência, percentuais e titulares registrados |
+| `IntercompanyLink` | Relação entre entidades relacionadas | Só existe se juridicamente válida e autorizada |
+| `FinancialAccount` | Caixa, banco, cartão ou conta de liquidação registrada | Titular, operação, moeda e saldo conciliável |
+| `Counterparty` | Cliente, fornecedor, sócio ou credor | Acesso e dados pessoais limitados ao necessário |
+
+**Exemplo de modelagem, não cadastro confirmado:** Veltryx e Açaí Caiçara podem figurar como duas `BusinessOperation` distintas mesmo que o responsável ainda possua apenas um CNPJ. RETAS pode figurar como projeto/produto e participação econômica; seu enquadramento jurídico deve ser confirmado antes de consolidar patrimônio ou lucros atribuíveis.
+
+**Regra de segurança:** cada dado possui tenant de origem e referência às entidades/operações autorizadas. Uma `GroupView` contém referências autorizadas, nunca copia ou reatribui automaticamente registros de outros tenants. Consolidação cross-tenant, se necessária futuramente, exige política, mandato e RFC própria.
+
+## 5. Domínios funcionais de longo prazo
+
+| Domínio | Capacidades planejadas | Fase |
+| --- | --- | --- |
+| **Operações e caixa** | Recebimentos, despesas, fluxo diário, caixa por ponto/turno, fechamento, transferência e taxas | MVP |
+| **Contas e cobrança** | Contas a pagar/receber, parcelas, recorrência, vencimento, atraso, contratos e cobranças registradas | MVP / expansão |
+| **Vendas e canais** | Receita por produto, meio de pagamento, taxas de adquirente, vendas offline importadas com idempotência | MVP / expansão |
+| **Projetos e serviços** | Orçamento, custos, receitas, horas, margens, contratos, renovação, MRR/ARR quando aplicável | MVP / expansão |
+| **Controladoria** | Centros de custo, DRE gerencial, orçamento versus realizado, indicadores, margem e ponto de equilíbrio | Expansão |
+| **Tesouraria** | Contas, saldos, transferências, reservas, aplicações registradas, empréstimos, amortização e previsão de caixa | Expansão |
+| **Patrimônio e ativos** | Bens, equipamentos, aquisições, depreciação gerencial e alienação | Expansão |
+| **Investimentos e participações** | Aportes, percentuais, custo de aquisição, eventos societários, distribuições, retornos e cenários | Expansão |
+| **Gestão do grupo** | Visões individuais, consolidado gerencial, intercompany e eliminações com justificativa | Expansão |
+| **Fiscal/contabilidade — interface** | Classificações, documentos de suporte, export para contador e conciliação com contabilidade externa | Posterior |
+| **Integrações** | OFX/CSV inicialmente, depois APIs bancárias, gateways, adquirentes e conciliação automática | Posterior |
+| **BI e planejamento** | KPIs, previsões, cenários, metas, alertas de caixa, projeção de sazonalidade e relatórios | MVP / expansão |
+
+**MVP é um recorte de entrega**, não uma redução da visão de domínio. As capacidades acima ainda não são contratos nem funcionalidades aprovadas.
+
+## 6. MVP operacional interno — recorte inicial
+
+Priorização sugerida:
+
+1. **Cadastro gerencial:** operações, entidades legais quando conhecidas, projetos, contas e categorias; seleção explícita de operação.
+2. **Movimentações manuais e importação offline:** registrar venda, despesa, recebimento, pagamento e ajuste com identificador estável; não executar operações financeiras externas.
+3. **Contas a pagar/receber:** títulos, parcelas, recorrência, liquidações parciais, estados e anexos referenciados.
+4. **Fluxo de caixa:** previsto/realizado por operação, conta, competência e caixa; alertas de vencimento e saldos.
+5. **Painel multioperação:** comparar Veltryx, Açaí Caiçara e projetos próprios sem unificar indevidamente CNPJs, permissões ou contas.
+6. **Indicadores:** receita, despesa, margem gerencial, contas vencidas, previsão de caixa, custo por projeto e canal de recebimento.
+7. **Auditoria:** ator, operação, versão e reversão; sem acesso a dados de outros tenants.
+
+**Fora do MVP inicial:** pagamento automático, emissão fiscal, contabilidade oficial, integração bancária com credenciais, consolidação societária automática, compras de investimentos ou cálculos tributários definitivos.
+
+**Dependência crítica:** nenhum item com dados reais, autenticação efetiva multi-tenant, saldo confiável ou liquidação durável pode ser liberado antes dos gates de persistência/tenancy aplicáveis. Telas de design e protótipos não são operação financeira.
+
+## 7. Fluxos por operação — cenários de aceitação candidatos
+
+### Veltryx — serviços, projetos e recorrências
+- Vincular proposta/contrato, cliente autorizado, projeto, entrada, parcelas, custos e status de recebimento.
+- Identificar margem por contrato e previsão de caixa por mês, diferenciando faturado, recebido e previsto.
+- Registrar despesa de hospedagem, software ou fornecedor no centro de custo correto, sem integrar servidores no módulo financeiro.
+
+### Açaí Caiçara — vendas de fim de semana e operação sazonal
+- Registrar vendas por dia/turno, produto, dinheiro, Pix e cartão; diferenciar valor bruto, taxas e líquido.
+- Controlar abertura, fechamento e conferência de caixa, sangria, troco e divergência.
+- Importar lote offline com IDs idempotentes e registrar conflitos sem lançar venda duas vezes.
+- Produzir resultados por sábado/domingo, feriado, evento, temporada e produto; previsão de margem depende de custo de insumos.
+
+### RETAS e produtos próprios — participações e projetos
+- Acompanhar custos e receitas do produto com base no **direito de acesso** ao projeto e nas condições contratuais.
+- Representar participação acordada como interesse econômico, sujeita à validação de instrumento, base de cálculo, obrigações e distribuição.
+- Registrar separadamente aporte, adiantamento, reembolso, receita de serviço, distribuição de lucros e transferência, conforme natureza efetiva.
+- Não lançar automaticamente 100% da receita de RETAS como receita de qualquer outra empresa ou titular.
+
+### Visão do grupo
+- Dashboard com filtros por operação, entidade jurídica, projeto e período.
+- Visão consolidada gerencial **somente** de registros autorizados e conciliados, com deduplicação/eliminações documentadas.
+- Proibir somar transferências internas como novas receitas, misturar caixas de CNPJs ou apresentar patrimônio de terceiros como próprio.
+- Mostrar a origem, critérios e limitações de cada consolidado.
+
+## 8. Entidades financeiras e invariantes propostas
+
+| Agregado/registro | Invariante e regras |
+| --- | --- |
+| `FinancialEntry` | Valor, moeda, natureza, operação, contexto, contraparte e referência; não aceitar `NaN` nem montante ambíguo |
+| `Payable` / `Receivable` | Obrigação, documento de origem, parcelas, vencimentos, saldo e estado coerentes |
+| `Settlement` | Liquidar parcialmente/totalmente respeitando saldo, concorrência e transação atômica |
+| `CashMovement` | Classificar entrada, saída, transferência ou ajuste; não criar receita duplicada em transferência |
+| `PaymentChannel` | Forma de recebimento, taxa, valor bruto/líquido e prazo de liquidação |
+| `FinancialAccount` | Conta de caixa/banco identificada, titularidade e moeda; nunca tratar como acesso a banco externo |
+| `Budget` / `Forecast` | Versão, premissas, período, operação e distinção entre estimado e realizado |
+| `OwnershipInterest` | Titularidade, tipo, percentuais, vigência, documentação e método de acompanhamento |
+| `IntercompanyMovement` | Dois lados reconciliáveis, eliminação somente gerencial, vínculo jurídico e evidências |
+| `AuditRecord` | Append-only quando aprovado, com ator, escopo, correlação, versão e dados minimizados |
+
+**Regras adicionais:**
+- Dinheiro em centavos inteiros para BRL **como proposta inicial**; se múltiplas moedas forem exigidas, política de escala e conversão por data devem ser aprovadas. Nunca usar `float` binário como fonte de verdade.
+- Competência, vencimento, efetivação e conciliação são instantes/datas diferentes; timestamps UTC e datas locais explícitas.
+- Não sobrescrever lançamentos liquidados sem reversão/retificação rastreável.
+- Saldo é derivado de movimentos consistentes ou materializado sob invariantes transacionais aprovadas, nunca calculado com confiança sobre armazenamento volátil.
+- Todas as escritas precisam de idempotência, controle de versão/conflitos e transações compatíveis com a RFC-0020 quando aprovada.
+
+## 9. Segurança, autorização e privacidade
+
+1. `ExecutionContext` é reconstruído e validado no servidor; tenant, identidade e permissões não são aceitos por declaração do cliente.
+2. Uma operação gerencial não fornece acesso automático a todas as empresas vinculadas à mesma pessoa.
+3. Controle granular por `tenant + entity + operation + resource`; `default deny` para leituras, gravações, anexos, relatórios, filtros, exports e consolidados.
+4. Permissões propostas: `finance.read`, `finance.write`, `finance.settle`, `finance.approve`, `finance.export`, `finance.manageAccounts`, `finance.consolidate`, `finance.manageParticipation`; nomes ainda não aprovados.
+5. Separação de criação, aprovação e liquidação quando o risco justificar; exceções em operação individual exigirão regra específica de alçada e trilha auditável, não ausência tácita de controles.
+6. Proteção de segredos bancários e dados pessoais; logs, snapshots, monitoramento e exportação não divulgam dados sem autorização.
+7. Negativos obrigatórios: IDOR, cross-tenant, cross-entity, export, agregações, acesso a anexos, lote offline duplicado, chamada privilegiada, rollback após falha e manipulação de identificadores.
+8. `PersistenceRecordMetadata.tenantId` é descritivo e **não** implementa isolamento de tenants. Produção multi-tenant só após RLS E2E ou alternativa expressamente aprovada por RFC e gates aplicáveis.
+
+## 10. Arquitetura modular e fronteiras
 
 ```text
-             Admin UI / Financial Screens
-                        |
-                   Financial API
-                        |
-              Finance Application Layer
-                        |
-     +------------------+-------------------+
-     |                  |                   |
-   Policies          Domain             Query/read model
-     |                  |                   |
-     +------------------+-------------------+
-                        |
-          Persistence ports / adapters
-                        |
-       [Durable adapter: BLOCKED pending RFC-0020]
-                        
-  Kernel (auth context, contracts, modules, DI, events)
-      provides capabilities; DOES NOT own business rules
+Admin (painéis internos e fluxos de gestão)
+  -> Finance UI / API adapters (autorização server-side)
+    -> Finance Application (comandos, políticas, leitura)
+      -> Finance Domain
+           | operações e caixa
+           | contas e cobrança
+           | projetos e custos
+           | orçamento/BI
+           | participações e grupo
+      -> contratos públicos do Kernel / módulo
+      -> ports de dados e integrações
+           -> persistence adapter durável [BLOCKED]
+           -> provedores externos / bancos [OUT OF SCOPE]
+Kernel: identidade, contexto, serviços, eventos, metadados e composição
+       não contém regras financeiras de negócio
 ```
 
-O Financeiro será um **módulo de negócio** carregável/observável pelo Module System, não uma dependência interna do Kernel. Nenhum módulo poderá contornar os contratos de serviços, execução, segurança e permissões existentes. O Admin atua como apresentação; não deriva tenant ou autorização somente da URL/cliente.
+- Financeiro é módulo independente, não parte do Core nem tabela global mutável.
+- UI e API usam contratos definidos e permissionamento; não acessam internals do Kernel.
+- Conciliar e liquidar dependem de transação durável aprovada e de invariantes de domínio.
+- Consolidado gerencial é projeção autorizada e rastreável, não reatribuição de titularidade.
+- Integrações com Hospedagem, Page Builder e outros módulos deverão ocorrer por serviços/eventos e contratos aprovados, não por acesso direto ao banco do outro módulo.
 
-## 5. Subdomínios e conceitos candidatos
+## 11. Relatórios e indicadores previstos
 
-| Entidade | Responsabilidade | Invariante proposta |
+- **Operacional:** caixa diário, vendas por canal, bruto/taxas/líquido, títulos vencidos e próximos vencimentos, extratos gerenciais.
+- **Projetos:** receita contratada versus recebida, custos diretos, margem, rentabilidade, recorrência, churn quando aplicável.
+- **Controladoria:** DRE *gerencial* por operação, categoria e centro de custo; orçamento versus realizado; margem de contribuição; ponto de equilíbrio com premissas.
+- **Tesouraria:** previsão de caixa em horizontes selecionados, obrigações, compromissos, concentração de recebíveis, disponibilidade por conta.
+- **Grupo:** posição por empresa/operação/projeto, interesse econômico registrado, transferências internas eliminadas segundo regra aprovada, comparativo e consolidado com ressalvas.
+- **Participações:** histórico de aportes, distribuição de resultados, direitos econômicos, custo registrado, retornos **gerenciais** e documentação de suporte.
+
+Todo relatório indicará período, escopo, metodologia, base de competência/caixa, moeda, fonte, atualização e limitações. Nenhum relatório se apresentará como demonstração contábil certificada.
+
+## 12. Roadmap proposto
+
+| Etapa | Resultado pretendido | Pré-requisitos |
 | --- | --- | --- |
-| Company / Legal Entity | Empresa à qual o lançamento pertence | Pertence a um tenant; nenhuma empresa é inferida pelo cliente |
-| Financial Account | Conta de caixa/banco representada internamente | Moeda e empresa explícitas, sem armazenar credenciais bancárias |
-| Category / Cost Center | Classificação gerencial opcional | Mesmo escopo de tenant e empresa do lançamento |
-| Payable / Receivable | Obrigação a pagar/receber | Valor em unidade monetária inteira menor (ou decimal de precisão fixa aprovado), moeda e vencimento explícitos |
-| Settlement | Liquidação total ou parcial | Não exceder saldo aberto sem regra aprovada; não apagar histórico |
-| Cash Movement | Movimento realizado no caixa | Proveniência e vínculo à liquidação identificáveis |
-| Reconciliation Item | Comparação entre evento importado e lançamento | Sem executar transação externa; duplicatas controladas |
-| Audit Record | Evento de mudança sensível | Ator, operação, contexto, instante e versão, sem segredo/PII excessivo |
+| FIN-A — Descoberta/arquitetura | Confirmar operações, empresas, vínculos, casos de uso, fluxos e Cross Review da RFC-0022 | Pode avançar documentalmente |
+| FIN-B — Design de interface | Protótipos e contratos de apresentação sem dados reais ou autenticação presumida | IMP e escopo autorizados |
+| FIN-C — Regras puras | Testes de valor, status, classificação, competência, reversões e consolidação abstrata | RFC/IMP aprovadas e revisão aplicável |
+| FIN-D — MVP durável | Cadastros, movimentações, títulos, liquidações, contas, caixa e auditoria | RFC-0020 + ADRs + OS-DATA-0001 gates desbloqueados |
+| FIN-E — Gestão avançada | Orçamento, controladoria, previsões, participações, consolidação e patrimônio | Revisões de domínio e dados específicos |
+| FIN-F — Integrações | OFX/CSV controlado e posteriormente bancos/adquirentes/gateways | Normas de integração, segurança e autorizações próprias |
 
-**Modelo em discussão:** distinguir lançamentos gerenciais de eventos contábeis oficiais. Se for necessário razão de dupla entrada ou contabilidade formal, submeter um desenho específico e sua validação a uma RFC/ADR de domínio; não inventar partida dobrada como fato já aprovado.
+A ordem define **proposta de execução**, não aprova trabalho de software dependente de normativas.
 
-## 6. Precisão, moeda, tempo e consistência
+## 13. Cross Review e contratos relacionados
 
-- **Proposta:** armazenar quantias em unidades menores inteiras com código ISO 4217 e regra de escala explicitamente versionada, ou selecionar alternativa decimal fixa antes da implementação; evitar `float` em cálculos monetários.
-- Datas de vencimento são datas de calendário no fuso da empresa; timestamps de eventos têm instante UTC auditável. Regras de fuso/DST e feriados exigem testes.
-- Persistência de liquidação, movimento, saldo e auditoria deve ser atômica; sem transações aprovadas **não** declarar integridade financeira de produção.
-- Estados sugeridos: `DRAFT`, `OPEN`, `PARTIALLY_SETTLED`, `SETTLED`, `CANCELLED` (definições/guardas a validar).
-- Alterações e reversões devem manter rastro; não apagar liquidações já confirmadas como forma de corrigir saldo.
-- Operações críticas exigem controle de concorrência, chave de idempotência e detecção de repetição após timeout.
-
-## 7. Segurança, segregação e privacidade
-
-1. Todos os comandos carregam um `ExecutionContext` confiável, com tenant/empresa/autorização derivados e validados no servidor; identidades e metadados fornecidos pelo cliente não são autoridade.
-2. Acesso cross-tenant e cross-company deve retornar negação, inclusive em busca por IDs, listagens, agregações, relatórios, exports e anexos.
-3. Permissões candidatas: `finance.read`, `finance.write`, `finance.settle`, `finance.reconcile`, `finance.export`, `finance.admin`; nomes **não constituem contratos aprovados**.
-4. Separar criação, aprovação e liquidação em operações de risco; acumulação de papéis precisa ser analisada.
-5. Logs e snapshots nunca incluem token bancário, segredo ou informação pessoal além da necessidade operacional.
-6. Produção multi-tenant depende de testes negativos e gate de RLS E2E ou alternativa aprovada normativamente; não utilizar in-memory persistence como proteção de tenant.
-
-## 8. Casos de uso do MVP candidato
-
-| Código | Fluxo | Pré-condição principal | Efeito esperado |
-| --- | --- | --- | --- |
-| FIN-UC-01 | Cadastrar conta financeira | Empresa autorizada | Registro validado, sem conexão bancária |
-| FIN-UC-02 | Criar obrigação a pagar/receber | Escopo/valor/moeda/vencimento válidos | Obrigação aberta e auditada |
-| FIN-UC-03 | Registrar liquidação parcial | Permissão, saldo e versionamento válidos | Obrigação e caixa atualizados atomicamente |
-| FIN-UC-04 | Cancelar/corrigir lançamento | Política de reversão aprovada | Reversão rastreável, sem apagar histórico |
-| FIN-UC-05 | Consultar agenda e fluxo de caixa | Leitura autorizada de escopo | Projeção diferenciada de realizado |
-| FIN-UC-06 | Exportar relatório financeiro | Permissão de exportação e proteção PII | Conteúdo restrito a empresa/tenant |
-| FIN-UC-07 | Registrar correspondência de conciliação manual | Controle contra duplicidade | Reconciliação audível, sem movimento externo |
-
-## 9. Testes obrigatórios candidatos
-
-- Unitários: cálculo monetário sem erro de precisão, datas, transições de estado, liquidação parcial/excessiva, reversões e duplicidade.
-- Contratos: dependências do módulo não acessam internals do Kernel nem instanciam ORM em Contracts/Kernel.
-- Integração: transação atômica, conflitos concorrentes, idempotência de escrita/retry e falha intermediária sem saldo parcial.
-- Segurança: leitura/escrita cross-tenant/cross-company negada; falhas IDOR; RBAC por operação; export e agregação isolados; log sem segredo.
-- Operação: migração reversível, backup/restore e isolamento RLS E2E antes de produção onde exigido.
-- Observabilidade: eventos de domínio e diagnósticos sem payload financeiro sensível.
-
-Esses testes **não foram implementados nem executados** por esta RFC.
-
-## 10. Integrações e fases
-
-**Fase A — Design:** revisar requisitos de empresas, categorias, responsabilidades, compliance e contratos. Produzir modelos de comando/consulta e testes de mesa. **Autorizável apenas como trabalho documental enquanto os gates existirem.**
-
-**Fase B — Prova local controlada:** somente quando houver RFC/IMP aprovadas, desenvolver regras puras e testes em escopo autorizado, sem simular durabilidade nem acesso real multi-tenant.
-
-**Fase C — Persistência durável:** condicionada à RFC-0020 e ADRs pertinentes `Approved`, provider aprovado, transações, testes negativos e readiness de OS-DATA-0001.
-
-**Fase D — Integrações financeiras reais:** exigir RFC/ADR de integração, segurança de credenciais, webhooks verificados, reconciliação, limites legais/contratuais e autorizações próprias. Não implícita no MVP.
-
-## 11. Compatibilidade e decisões pendentes
-
-| Documento | Análise preliminar | Estado |
+| Norma/registro | Impacto | Situação |
 | --- | --- | --- |
-| RFC-0002/0003/0004/0005/0006 | Financeiro consumirá capabilities via contratos; não estende Kernel diretamente | Cross Review pendente |
-| RFC-0011/RFC-0019 | Segurança, autenticação e escopo obrigatório | Modelo de autorização real pendente |
-| RFC-0015 | Provider em memória é apenas prova de contrato; não garante tenancy | Sem decisão para produção |
-| RFC-0020 / ADR-0006/0007 | Transações, persistência e tenancy durável necessários para operação real | **Draft / BLOCKED** |
-| RFC-0099 | Aprovação depende de reviews e owner competente | **Obrigatória, pendente** |
+| RFC-0002/0003/0004/0005/0006/0007 | Módulo consome Core, loader, serviços, metadata e UI Composition | Compatibilidade a validar |
+| RFC-0011/RFC-0019 | Identidade, tenancy, roles e autorização server-side | Fluxos e escopos a aprovar |
+| RFC-0015 | Provider de memória é prova de contrato, nunca contabilidade durável | Mantido |
+| RFC-0020/ADR-0006/ADR-0007 | Transações, versionamento, isolamento, migrations e operação | `Draft`, não autorizados |
+| RFC-0099 | Processo, Cross Review, ownership e aprovação | Revisão humana e autoridade pendentes |
+| OS-DATA-0001 | Bloqueio para execução durável e produção | `BLOCKED` |
 
-Pontos a deliberar: uma ou várias empresas por tenant; compartilhamento autorizado entre empresas; granularidade de centro de custo; moeda BRL inicial versus multi-moeda; competência para aprovar pagamentos; se saldo deriva de movimentos ou é materializado; retenção de auditoria; obrigações legais aplicáveis ao produto.
+O Financeiro não altera `IPersistenceProvider`/`IRepository` por esta RFC e não determina esquema físico, ORM, APIs executáveis ou direitos de acesso existentes.
 
-## 12. Critérios para avançar de Draft
+## 14. Testes e critérios de qualidade propostos
 
-- [ ] Objetivos e escopo MVP validados por responsável e usuários de negócio.
-- [ ] Regras de valor, moeda, datas, empresa, saldos e liquidação definidas de forma inequívoca.
-- [ ] Modelo de autorização tenant + empresa formalizado, com cenários negativos.
-- [ ] Fronteiras de módulo e compatibilidade com os contratos aprovados revistas.
-- [ ] Cross Review real concluído conforme RFC-0099; pareceres e conflitos registrados.
-- [ ] Riscos financeiros, jurídicos, fiscais e operacionais identificados.
-- [ ] Dependência de RFC-0020/OS-DATA-0001 explicitamente mantida para operações duráveis.
-- [ ] Decisão competente e status atualizados em etapa separada e rastreável.
+1. **Domínio:** valores e precisão; competência versus caixa; taxas; parcelamento; recorrência; estado de títulos; reversões; relatórios com filtros corretos.
+2. **Caixa/vendas offline:** IDs idempotentes por origem/lote, reconciliação de canais e resolução de conflito; nenhuma venda duplicada.
+3. **Transações e concorrência:** liquidação parcial concorrente, estorno, transferência entre contas, falhas intermediárias, repetição após timeout, rollback sem saldo parcial.
+4. **Multioperação e multiempresa:** impedir soma duplicada, acesso não autorizado e vazamento em consolidados; eliminar intercompany sem criar receita.
+5. **Participações:** distinguir participação econômica de participação societária, aportes de receita, empréstimos de distribuição, direito de receber de saldo disponível.
+6. **Segurança:** matriz RBAC/ABAC, IDOR, cross-tenant, cross-entity, export e dados sensíveis; RLS E2E ou alternativa aprovada antes de produção multi-tenant.
+7. **Operação:** migrations, backup/restore, observabilidade sem credenciais, aderência aos contratos e versionamento.
 
-## 13. Decisões propostas, não aprovadas
+**Nenhum teste de domínio financeiro foi executado por esta RFC.**
 
-1. Módulo Financeiro como subdomínio independente de negócio, não como parte interna do Core.
-2. Isolamento obrigatório por tenant e empresa em **todas** as consultas e comandos.
-3. Operações monetárias sem ponto flutuante e com rastro auditável.
-4. Liquidação e movimento atômicos, com idempotência e controle de concorrência.
-5. Fluxos iniciais gerenciais sem contabilidade fiscal oficial e sem pagamentos reais.
-6. Adiar banco, migrations, conectores e execução real até gates normativos/operacionais.
+## 15. Perguntas abertas para decisão de negócio
 
-**Nenhum item constitui autorização de implementação ou implantação.**
+- Quais negócios são legalmente constituídos, quais são operações gerenciais e quais projetos são próprios/de clientes?
+- Qual(is) CNPJ(s) e conta(s) devem aparecer inicialmente, e como separar operação de pessoa física e jurídica?
+- O sistema administrará somente dados próprios ou também de outras pessoas/empresas mediante autorização?
+- Acompanhamento de participações será por acordo econômico, quota societária formal ou ambos?
+- Qual o modelo de caixa para Açaí Caiçara: fechamento por dia/turno, estoque/custo e múltiplos canais?
+- Quais serão as regras de transferência, aporte, empréstimo, retirada, pró-labore e distribuição?
+- Quais são alçadas e poderes de aprovação, responsabilidades e documentos de suporte?
+- Qual a política de moeda, competência, anexos, retenção, privacidade e relatórios?
+- A gestão do grupo deve oferecer comparativos gerenciais entre operações mesmo quando não houver vínculo societário entre elas? (Sem representar como consolidação contábil.)
+
+Estas perguntas **não são respondidas por suposição** e devem ser resolvidas antes de colocar regras concretas em produção.
+
+## 16. Critérios para sair de Draft
+
+- [ ] Escopo de gestão interna e operações sob responsabilidade formal validados.
+- [ ] Vínculos entre operação, CNPJ, projetos e participações definidos sem presumir propriedade.
+- [ ] Modelo de caixa, categorias, contas, títulos e precisão monetária validado.
+- [ ] Permissões, alçadas, segregação tenant/empresa e casos negativos definidos.
+- [ ] Revisão das dependências e Cross Review real conforme RFC-0099.
+- [ ] Riscos legais, fiscais, financeiros e de privacidade avaliados com apoio competente quando necessário.
+- [ ] Owner e reviewers habilitados, conflitos registrados e decisão verificável.
+- [ ] Bloqueios de RFC-0020, ADR-0006/0007 e OS-DATA-0001 preservados até deliberações próprias.
+
+## 17. Decisões propostas, sem aprovação
+
+1. Direcionar o Veltryx Financeiro **prioritariamente à gestão interna** de operações, projetos e participações do responsável, com produto comercial apenas em eventual RFC futura.
+2. Separar entidade jurídica, operação gerencial, projeto, interesse econômico e grupo de gestão.
+3. Organizar Financeiro como módulo de negócio autônomo, integrado ao Kernel por contratos.
+4. Priorizar caixa, vendas, contas a pagar/receber, projetos e dashboards operacionais, mantendo controladoria, tesouraria, investimentos e patrimônio no roadmap completo.
+5. Exigir autorização e trilha específica para consolidados, transferências intercompany e dados de projetos de terceiros.
+6. Adiar persistência durável, integrações financeiras reais, operações monetárias e produção até os gates correspondentes.
+
+**Esta atualização documental não constitui ratificação, revisão independente, aprovação normativa, autorização de merge, implementação, migration ou deploy.**
