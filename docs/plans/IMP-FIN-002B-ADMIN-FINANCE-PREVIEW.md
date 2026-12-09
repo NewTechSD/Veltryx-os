@@ -165,3 +165,16 @@ Ao executar o IMP já aprovado, gerar relatório `OS-FIN-002B-ADMIN-PREVIEW.md` 
 | Banco, migrações e produção | `BLOCKED` |
 
 **Decisão atual:** `DOCUMENTARY_FINDINGS_CLOSED; FORMAL_APPROVAL_PENDING; NOT_IMPLEMENTATION_APPROVED`. Nenhum desbloqueio pode ser inferido a partir deste registro.
+
+## 11. Registro de autorização humana do responsável pelo projeto
+
+Em 2026-12-09 o usuário solicitante declarou expressamente: **“EU AUTORIZO A FINALIZAR COMO EU SENDO O RESPONSÁVEL PELA AUTORIZAÇÃO HUMANA”**. A assistência de IA registra essa autodeclaração em nome do responsável para rastreabilidade da **validação da direção de negócio** do Financeiro interno, conforme RFC-0022 §19.
+
+- `PROJECT_RESPONSIBLE_BUSINESS_ENDORSEMENT`: `RECORDED_FROM_CHAT`.
+- `F01_F07_DOCUMENTATION`: `INCORPORATED`.
+- `HUMAN_INDEPENDENT_CROSS_REVIEW`: `PENDING`.
+- `FORMAL_ARCHITECTURAL_APPROVAL`: `PENDING`.
+- `FIN_002B_STATUS`: `Draft — NOT AUTHORIZED FOR IMPLEMENTATION`.
+- `MERGE_DEPLOY_MIGRATIONS`: `NOT_AUTHORIZED_BY_THIS_RECORD`.
+
+Este registro não afirma que o responsável submeteu uma revisão independente ou que a identidade foi comprovada por assinatura digital externa. As regras vigentes de RFC-0099 continuam aplicáveis. A documentação do escopo está concluída **para encaminhamento**, mas a transição normativa e a execução de código financeiro permanecem bloqueadas até os sign-offs e autorizações específicos.
