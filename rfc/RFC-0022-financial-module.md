@@ -1,7 +1,7 @@
 # RFC-0022: Veltryx Financeiro — Gestão das Empresas, Operações e Participações do Grupo (proposta)
 
 Status: Draft  
-Version: 0.2  
+Version: 0.3  
 Type: RFC de domínio e arquitetura modular — proposta sem efeito normativo  
 Owner: Architecture Team — titularidade formal pendente  
 Reviewers: Architecture Review, Security e Platform — PENDING  
@@ -270,3 +270,55 @@ Estas perguntas **não são respondidas por suposição** e devem ser resolvidas
 6. Adiar persistência durável, integrações financeiras reais, operações monetárias e produção até os gates correspondentes.
 
 **Esta atualização documental não constitui ratificação, revisão independente, aprovação normativa, autorização de merge, implementação, migration ou deploy.**
+
+## 18. Incorporação do parecer consultivo — 2026-12-09
+
+**Fonte rastreável:** [parecer técnico consultivo F-01 a F-07 do PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502), referente ao HEAD `01ff97b30303ff4860c6390b204534aba1df8afc` e à RFC v0.2. A presente v0.3 incorpora os ajustes documentais; **o parecer anterior não é revisão independente da v0.3**.
+
+### 18.1 F-01 — Mandato, independência e lifecycle (P0)
+
+A RFC Owner deverá ser nomeada explicitamente por autoridade competente. Devem constar mandato verificável do Architecture Owner, revisores humanos habilitados, declarações de conflito e seus pareceres sobre **a versão e o commit efetivamente avaliados**, antes de qualquer aprovação. Evidências de autoria do mantenedor ou análises assistidas por IA são identificadas como tais, não como `INDEPENDENT_REVIEW`. Enquanto a ratificação e o Cross Review não estiverem completos, **`Draft` permanece o estado normativo**.
+
+### 18.2 F-02 — Separação entre Control Plane e módulo de negócio (P1)
+
+O FIN-002B é uma **prévia somente apresentacional** no `apps/admin`, para avaliação de layout e estados vazios. Não registra um módulo operacional no Module Loader, não cria domínio financeiro executável, não define API financeira, não faz publicação nem integra contas. Sua eventual implementação exige IMP próprio aprovado e autorização expressa. O Financeiro transacional será um módulo de negócio independente, sujeito a decisões normativas próprias.
+
+### 18.3 F-03 — Titularidade e fontes (P1)
+
+Até confirmação de documentos/mandatos:
+- **Veltryx e Açaí Caiçara:** nomes de operações gerenciais para a organização do produto; sem inferir quantos CNPJs existem, titularidade bancária ou autorização para movimentá-los.
+- **RETAS:** projeto/produto e interesse econômico potencial; **não presumir** propriedade exclusiva, acesso financeiro, titularidade de receita ou autorização de consolidação.
+- **Projetos de terceiros:** apenas quando a relação e os direitos de acesso/gestão estiverem demonstrados.
+- **Holding/grupo:** uma visão gerencial proposta, não pessoa jurídica presumidamente constituída; não autoriza agregações entre tenants.
+
+**Matriz obrigatória antes de dados reais:** `operationId`, `legalEntityId?`, `tenantId` validado no servidor, titular autorizado, fundamento documental, fonte, escopo de leitura, escopo de escrita, retenção e vigência. Registros sem evidência não são incorporados a relatórios de propriedade/consolidado.
+
+### 18.4 F-04 — Testes negativos de preview (P1)
+
+O IMP-FIN-002B deverá exigir evidências automatizadas para: ausência de endpoints e server actions financeiros de escrita; ausência de armazenamento financeiro em cookies/localStorage; nenhuma variável de banco ou segredo; nenhum KPI numérico fictício (inclusive `R$ 0,00`); nenhuma navegação ativa para recurso inexistente; nenhum cadastro/tenant ou permissão inferida; responsividade e acessibilidade da tela vazia. **Nenhum teste de implementação foi executado nesta incorporação documental.**
+
+### 18.5 F-05 — Escopo da seleção visual (P1)
+
+Um eventual seletor de operação no protótipo será **somente estado visual local**. Não troca tenant, não concede acesso, não resolve identidade jurídica, não agrega números nem consulta registros. Leitura financeira futura exige autorização confiável server-side por tenant + entidade + operação + recurso, com testes IDOR, relatórios, exports e anexos. `GroupView` permanece conceito gerencial sem acesso implícito a outros tenants.
+
+### 18.6 F-06 — Semântica de estados (P2)
+
+Vocabulário obrigatório da prévia: **“Prévia”**, **“Sem dados”**, **“Operação gerencial”**, **“Entidade jurídica não configurada”**, **“Projetos autorizados”** e **“Nenhuma fonte financeira conectada”**. Não apresentar gráficos inventados, percentual de crescimento sem fonte ou valores monetários fictícios como indicadores reais. Diferenciar explicitamente ausência de dado, erro e indisponibilidade em versões futuras.
+
+### 18.7 F-07 — Evidências, rastreabilidade e fechamento (P2)
+
+A entrega futura deverá registrar branch e SHA, arquivos alterados, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, testes negativos, capturas em resoluções previstas e revisão do diff; sem alegar aprovação por simples CI. O documento de implementação deverá citar esta RFC na **versão vigente ao executar**, bem como a decisão humana e o IMP aprovado.
+
+### 18.8 Resultado da incorporação
+
+| Achado | Ajuste documental | Comprovação/pendência |
+| --- | --- | --- |
+| F-01 P0 | Regras de mandato, conflito e Cross Review humano | `DOCUMENTED; HUMAN_SIGNOFF_PENDING` |
+| F-02 P1 | Control Plane de preview separado do módulo de negócio | `DOCUMENTED; APPROVAL_PENDING` |
+| F-03 P1 | Matriz de titularidade e fontes exigida | `DOCUMENTED; BUSINESS_EVIDENCE_PENDING` |
+| F-04 P1 | Testes negativos definidos | `SPECIFIED; NOT_EXECUTED` |
+| F-05 P1 | Filtro visual sem capacidade de autorização | `DOCUMENTED; SECURITY_REVIEW_PENDING` |
+| F-06 P2 | Terminologia e estados vazios padronizados | `DOCUMENTED` |
+| F-07 P2 | Evidências e gates de validação definidos | `SPECIFIED; NOT_EXECUTED` |
+
+**Conclusão:** `CONSULTATIVE_FINDINGS_INCORPORATED; RFC_DRAFT; FORMAL_APPROVAL_PENDING`. A incorporação não autoriza implementação, merge, migrations ou deploy.
