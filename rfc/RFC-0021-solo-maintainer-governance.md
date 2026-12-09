@@ -363,15 +363,17 @@ A preferência por modelo aditivo subordinado à RFC-0099 **continua proposta, n
 
 ### 17.7 Manifestação do responsável — espaço reservado, sem assinatura
 
-O responsável declarou na conversa do projeto sua intenção de assinar pessoalmente. Isso **não** significa assinatura efetiva deste texto nem aceitação de parecer humano independente.
+A manifestação de apoio e encaminhamento da proposta foi publicada como [comentário no PR #16](https://github.com/NewTechSD/Veltryx-os/pull/16#issuecomment-7560444065), em **2026-12-09 às 17:46:01 UTC**, pela conta GitHub `NewTechSD`. O texto identifica o signatário como **Breno Henrique da Silva Santos** e afirma sua capacidade de responsável e desenvolvedor do projeto. É uma **atestação em primeira pessoa** vinculada ao comentário e à conta, não verificação independente da identidade natural ou do mandato.
 
-- Identificação e conta do signatário: `PENDING_SIGNATURE`
-- Texto e alcance da manifestação: `PENDING_SIGNATURE`
-- Data e URL do comentário assinado pessoalmente: `PENDING_SIGNATURE`
-- Parecer independente obrigatório: `PENDING`
-- Aprovação e efeito normativo desta RFC: `NOT_APPROVED`
+- Manifestação do responsável: `GITHUB_DECLARATION_RECORDED`.
+- Versão mencionada na declaração: **RFC-0021 v0.3**, ainda `Draft`.
+- Alcance: concordância com encaminhamento documental, reconhecimento da RFC-0099 vigente e autorização para prosseguir com coleta de evidências.
+- Referência: [comentário de declaração no PR #16](https://github.com/NewTechSD/Veltryx-os/pull/16#issuecomment-7560444065).
+- Verificação independente de identidade/autoridade e ratificação do Architecture Owner: `PENDING` (issue #17).
+- Revisores habilitados, conflitos e Cross Review humano: `PENDING` (issue #18).
+- Aprovação e efeito normativo desta RFC: `NOT_APPROVED`.
 
-Uma declaração pessoal do responsável pode registrar que **propõe** a RFC-0021 e aceita submetê-la ao procedimento vigente, sem se autoconceder poderes de Architecture Reviewer nem transitar a RFC para `Approved`.
+**Sem extensão implícita:** a manifestação exclui expressamente aprovação normativa da RFC, implementação, migrations e deploy. Também não autoriza merge. O comentário não equivale a parecer independente, não resolve conflitos entre papéis e não altera o lifecycle `Draft`.
 
 ## 18. Decisões propostas
 
