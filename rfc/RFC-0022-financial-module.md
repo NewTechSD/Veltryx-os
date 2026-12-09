@@ -1,10 +1,10 @@
 # RFC-0022: Veltryx Financeiro — Gestão das Empresas, Operações e Participações do Grupo (proposta)
 
-Status: Draft  
-Version: 0.3  
-Type: RFC de domínio e arquitetura modular — proposta sem efeito normativo  
-Owner: Architecture Team — titularidade formal pendente  
-Reviewers: Architecture Review, Security e Platform — PENDING  
+Status: Review — decisão humana específica pendente; não autoriza implementação  
+Version: 0.4  
+Type: RFC de domínio e arquitetura modular — proposta em revisão  
+Owner: Proprietário humano do Veltryx OS (decisão final pendente para esta versão)  
+Reviewers: Revisão técnica assistida por IA; sem segunda pessoa independente obrigatória sob RFC-0099 v1.1  
 Created: 2026-12-09  
 Last Updated: 2026-12-09  
 Depends On: RFC-0001, RFC-0002, RFC-0003, RFC-0004, RFC-0005, RFC-0006, RFC-0011, RFC-0015, RFC-0019, RFC-0099  
@@ -218,7 +218,7 @@ A ordem define **proposta de execução**, não aprova trabalho de software depe
 | RFC-0011/RFC-0019 | Identidade, tenancy, roles e autorização server-side | Fluxos e escopos a aprovar |
 | RFC-0015 | Provider de memória é prova de contrato, nunca contabilidade durável | Mantido |
 | RFC-0020/ADR-0006/ADR-0007 | Transações, versionamento, isolamento, migrations e operação | `Draft`, não autorizados |
-| RFC-0099 | Processo, Cross Review, ownership e aprovação | Revisão humana e autoridade pendentes |
+| RFC-0099 v1.1 | Proprietário decide; Cross Review técnico documentado; segundo revisor humano externo não é obrigatório por padrão | Norma vigente na `main`; decisão específica do proprietário sobre esta RFC ainda pendente |
 | OS-DATA-0001 | Bloqueio para execução durável e produção | `BLOCKED` |
 
 O Financeiro não altera `IPersistenceProvider`/`IRepository` por esta RFC e não determina esquema físico, ORM, APIs executáveis ou direitos de acesso existentes.
@@ -255,9 +255,9 @@ Estas perguntas **não são respondidas por suposição** e devem ser resolvidas
 - [ ] Vínculos entre operação, CNPJ, projetos e participações definidos sem presumir propriedade.
 - [ ] Modelo de caixa, categorias, contas, títulos e precisão monetária validado.
 - [ ] Permissões, alçadas, segregação tenant/empresa e casos negativos definidos.
-- [ ] Revisão das dependências e Cross Review real conforme RFC-0099.
+- [x] Matriz de dependências e Cross Review técnico assistido documentados sob RFC-0099 v1.1; revisão **não independente** identificada.
 - [ ] Riscos legais, fiscais, financeiros e de privacidade avaliados com apoio competente quando necessário.
-- [ ] Owner e reviewers habilitados, conflitos registrados e decisão verificável.
+- [ ] Decisão expressa do proprietário para esta versão/SHA, com autorrevisão declarada e riscos aceitos; não há requisito padrão de segundo revisor humano.
 - [ ] Bloqueios de RFC-0020, ADR-0006/0007 e OS-DATA-0001 preservados até deliberações próprias.
 
 ## 17. Decisões propostas, sem aprovação
@@ -341,3 +341,39 @@ A entrega futura deverá registrar branch e SHA, arquivos alterados, `pnpm typec
 - `MERGE_MIGRATIONS_DEPLOY`: NÃO EXECUTAR sem autorização específica e requisitos aplicáveis.
 
 **Resultado:** `PROJECT_RESPONSIBLE_DECLARATION_RECORDED; GOVERNANCE_SIGNOFF_PENDING`.
+
+## 20. Revisão de arquitetura sob RFC-0099 v1.1 — encaminhamento para decisão do proprietário
+
+**Versão:** 0.4 | **Tipo:** `OWNER_SELF_REVIEW_WITH_AI_ASSISTANCE` (parecer técnico não independente) | **Status:** `REVIEW — OWNER_DECISION_PENDING`.
+
+Em 2026-12-09 o PR #16 integrou à `main` a emenda da RFC-0099 v1.1, que permite ao proprietário decidir com apoio técnico de IA, sem simular revisão humana independente. Esta seção **substitui prospectivamente os requisitos procedimentais anteriores** registrados nas seções 13, 16, 18 e 19 que pressupunham outro humano ou ratificação externa. Os respectivos registros permanecem preservados como histórico da situação antes da emenda.
+
+### 20.1 Decisão arquitetural proposta (limitada)
+
+**Recomendação para aprovação futura:** reconhecer o **Veltryx Financeiro como módulo de negócio para gestão interna** de operações e participações autorizadas, **sem** aprovação simultânea de APIs, schema, persistência, segurança de produção ou dados reais. A estrutura lógica separa `BusinessOperation`, `LegalEntity`, `Project`, `GroupView` e `OwnershipInterest`, com titularidade e direitos documentais antes de usar valores reais. O protótipo FIN-002B pertence somente ao **Control Plane (`apps/admin`)**, sem módulo carregado, autorização, saldo ou gravação.
+
+### 20.2 Resultado do Cross Review técnico
+
+| Dimensão | Parecer | Limite |
+| --- | --- | --- |
+| Core/Kernel/Contracts | Compatível sob limites declarados | Não alterar contratos públicos nem inserir regras financeiras no Kernel |
+| Runtime/Builder/UI Composition | Compatível | Preview usa `AppShell`, sem permitir runtime de publicação ou montagem de módulo |
+| RFC-0011/0019 e tenancy | Condicional | Nenhum `tenantId` ou seletor local confere autorização; dados reais exigem auth e políticas server-side |
+| RFC-0015 e persistência | Não habilita durable storage | Provider in-memory não serve como livro financeiro ou isolamento real |
+| RFC-0020, ADR-0006/0007, OS-DATA-0001 | **Bloqueados para execução** | Aprovação própria e testes transacionais/segurança antes de FIN-004 |
+| Direitos de terceiros, participações e grupos | Condicional | Dados do RETAS e de clientes não entram como patrimônio/receita própria sem evidências e permissão |
+| RFC-0099 v1.1 | Processo compatível | Avaliação técnica assistida, risco de autovalidação declarado; decisão final pertence ao proprietário |
+
+A revisão técnica detalhada está em `docs/audits/OS-FIN-001-CROSS-REVIEW-RFC-0099-V1.1.md` na mesma proposta.
+
+### 20.3 Decisões que continuam pendentes
+
+- **Arquitetura:** aprovação expressa desta RFC v0.4 e de seu escopo limitado, pelo proprietário, com SHA/PR identificados.
+- **Protótipo FIN-002B:** aprovação específica do IMP e autorização de implementação em branch própria (não inferir da aprovação da RFC).
+- **Regras transacionais, acessos e titularidade reais:** novos IMPs e evidências de entidades, mandatos, dinheiro/competência e segregação; não são decididos aqui.
+- **Infraestrutura:** RFC-0020, ADRs e OS-DATA-0001 mantêm todos os gates; CI não os desbloqueia.
+- **Operação:** merge, migrations e deploy têm autorizações humanas separadas.
+
+O proprietário aprovou a **mudança de governança**; essa aprovação **não se transforma retroativamente** em aprovação desta versão material da RFC-0022. Não declarar `Approved` antes do ato específico.
+
+**Recomendação técnica:** `READY_FOR_OWNER_DECISION_ON_LIMITED_SCOPE`, não `IMPLEMENTATION_AUTHORIZED`.
