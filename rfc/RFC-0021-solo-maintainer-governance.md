@@ -1,0 +1,269 @@
+# RFC-0021: Governança Auditável para Mantenedor Único
+
+Status: Draft  
+Version: 0.1  
+Type: RFC de governança — proposta, sem efeito normativo  
+Owner: Architecture Team (titularidade individual sujeita à confirmação de governança)  
+Reviewers: Architecture Review — PENDING; demais owners afetados — PENDING  
+Created: 2026-12-09  
+Last Updated: 2026-12-09  
+Depends On: RFC-0001, RFC-0099  
+Related To: RFC-0015, RFC-0019, RFC-0020, ADR-0006, ADR-0007, OS-PHASE-02  
+Supersedes: None
+
+> **Limite expresso:** esta RFC em `Draft` não cria exceções, não ratifica cargos, não aprova revisões por conta própria, não permite implementação de RFC-0020 e não modifica a RFC-0099 aprovada. Até aprovação válida, RFC-0099 e os gates existentes prevalecem.
+
+## Índice
+
+1. Visão geral
+2. Problema e contexto
+3. Objetivos
+4. Não objetivos
+5. Princípios e compatibilidade
+6. Papéis, identidade e conflitos
+7. Classes de risco e regras de escalonamento
+8. Lifecycle proposto de mudança
+9. Evidência e trilha de auditoria
+10. Revisão de arquitetura, segurança e operações
+11. Contenção e incidentes
+12. Adoção e transição
+13. Alternativas e trade-offs
+14. Critérios para eventual aprovação
+15. Riscos e questões pendentes
+16. Glossário e referências
+17. Decisões propostas
+
+## 1. Visão geral
+
+Esta proposta estuda como conduzir desenvolvimento e manutenção de um sistema criado por um único responsável, garantindo evidências verificáveis e controles proporcionais ao risco. O Veltryx OS é desenvolvido individualmente segundo declaração do responsável pelo projeto. A autodesignação como Architecture Owner foi registrada em `docs/governance/OS-PHASE-02-ARCHITECTURE-OWNER-DECISION.md`, mas ainda consta `GITHUB_ATTESTATION_RECORDED_PENDING_RATIFICATION`.
+
+A RFC-0099 permanece a norma principal de arquitetura. A presente RFC propõe mecanismos operacionais e **não** presume poderes para substituir as exigências de revisão ou validar a si mesma.
+
+## 2. Problema e contexto
+
+Em projetos individuais, autor, implementador, mantenedor e proponente de decisões podem coincidir. Isso dificulta segregação de funções, revisão independente, detecção de erros e aprovação de mudanças sensíveis. Ao mesmo tempo, exigir o mesmo ritual burocrático para correção tipográfica e alteração de isolamento de tenant gera custo desproporcional.
+
+O objetivo é formalizar a distinção entre:
+
+- **trabalho realizado:** código, testes, documentação e evidências;
+- **análise assistida:** checklists, IA e resultados automatizados;
+- **autoavaliação:** parecer do próprio autor com conflito declarado;
+- **revisão independente:** avaliação por pessoa habilitada e distinta quando exigida;
+- **decisão normativa:** ato explícito da autoridade competente, sob RFC-0099.
+
+### Fluxo de decisão proposto
+
+```text
+Task/Issue -> Classificar risco -> Branch/PR -> Evidências/CI
+                   |                                  |
+                   v                                  v
+            G0/G1 interno?                    Revisão declarada
+                   |                          SELF / EXTERNAL
+                   |                                  |
+                   +--------------+-------------------+
+                                  v
+                     Regras vigentes satisfeitas?
+                            /              \
+                           não             sim
+                           |                |
+                         BLOCKED      Decisão rastreada
+                                            |
+                                     Merge autorizado?
+                                            |
+                                Deploy/migration: gate próprio
+```
+
+Nenhuma etapa desse fluxo transforma um check automatizado em parecer humano.
+
+## 3. Objetivos
+
+1. Registrar autoria, escopo, versões, riscos, decisões e evidências verificáveis.
+2. Dimensionar controles ao risco sem afrouxar regras normativas vigentes.
+3. Tornar explícitos os conflitos de função e a ausência de independência.
+4. Manter bloqueios técnicos e de produção até condições formalmente satisfeitas.
+5. Permitir integração futura de revisores externos pontuais quando necessários.
+6. Garantir rastreabilidade para auditoria posterior, inclusive em decisões individuais.
+
+## 4. Não objetivos
+
+- Alterar o status ou o contrato da RFC-0099, RFC-0020 ou de qualquer ADR.
+- Nomear ou ratificar Architecture Owner, Platform Owner, Security Owner ou revisores.
+- Aprovar `OS-DATA-0001`, PostgreSQL, Prisma ou migrações.
+- Fazer CI, IA ou autoavaliação valerem como parecer independente.
+- Autorizar o mantenedor a dispensar Cross Review existente sem alteração normativa aprovada.
+- Criar mecanismo de publicação automática ou de alterações em produção.
+- Introduzir novas interfaces de Kernel, Runtime, Contracts, Builder, Modules ou Plugins.
+
+## 5. Princípios e compatibilidade
+
+A RFC-0099 §§2, 4, 6, 10–12, 16 define Architecture/RFC First, lifecycle, ownership, Cross Review e auditoria. Estas obrigações **continuam vigentes durante o Draft** da RFC-0021. O modelo proposto deve operar como especificação subordinada caso seja aprovado.
+
+### Compatibilidade preliminar
+
+| Norma | Proposta | Conclusão de preparação |
+| --- | --- | --- |
+| RFC-0099 §§2 e 6 | Mudança estrutural continua exigindo RFC | Compatível em intenção; aprovação formal pendente |
+| RFC-0099 §4 | Draft não libera implementação; Review não libera produção | Mantido |
+| RFC-0099 §10 | Papéis e competências devem ser identificados | Não resolvido; nenhum titular adicional presumido |
+| RFC-0099 §§11–12 | Critérios e Cross Review obrigatórios | Preservados; nenhum substituto foi aprovado |
+| RFC-0099 §16 | Auditoria deve identificar autor, decisões e impactos | Proposta detalha meios de registro |
+| RFC-0019/RFC-0020 | Segurança, tenancy e persistência seguem gates próprios | Sem alteração |
+
+Esta tabela é análise da proposta, não um parecer assinável de Cross Review.
+
+## 6. Papéis, identidade e conflitos
+
+| Função | Atividade admissível na proposta | Restrição |
+| --- | --- | --- |
+| Responsável do projeto | Priorizar, especificar, desenvolver, apresentar evidências | Sua própria revisão deve ser identificada como `SELF_REVIEW` |
+| Architecture Owner | Manter coerência e decidir no âmbito da autoridade confirmada | Nomeação pendente de ratificação; não substitui pareceres exigidos |
+| RFC Owner | Redigir RFC, responder objeções e documentar mudanças | Autoria não substitui Cross Review |
+| Reviewer habilitado | Confirmar escopo, riscos e compatibilidade | Identidade, competência, decisão e eventual conflito devem constar no registro |
+| Operador | Executar ações explicitamente autorizadas em ambiente definido | Merge, migration e deploy são autorizações diferentes |
+| IA/automação | Ajudar a analisar riscos, sugerir testes, comparar documentos | Não é pessoa, owner ou aprovador; nunca assina parecer |
+
+Acumulação de papéis deve ser declarada. Quando a mesma pessoa for autora e revisora, a conclusão é `SELF_REVIEW`, não `INDEPENDENT_REVIEW`. Uma eventual alteração de quem pode revisar exigirá decisão de governança própria e não pode ser validada pela regra que ainda está em discussão.
+
+## 7. Classes de risco e regras de escalonamento
+
+**Proposta de classificação operacional, sem força normativa presente:**
+
+| Classe | Exemplos | Evidência mínima candidata | Condição de decisão |
+| --- | --- | --- | --- |
+| G0 — Editorial | Links, ortografia, comentários sem efeito semântico | Diff, referência, CI quando aplicável | Sem alterar contrato, status ou regra vigente |
+| G1 — Interna | Refatoração local sem alterar API pública, tenancy ou segurança | Issue, diff, testes e CI, revisão autoidentificada | Escalar se houver dúvida ou efeito transversal |
+| G2 — Estrutural | Lifecycle, contrato, módulos, plugins, persistência, breaking change | RFC/ADR, matriz de compatibilidade, Cross Review e pareceres | Aplicar integralmente RFC-0099 |
+| G3 — Crítica | Segurança, dados pessoais, isolamento de tenant, credenciais, migrations, produção | Modelo de ameaças, testes negativos, rollback e autorização de ambiente | Bloqueio até gates e revisões requeridos |
+
+**Regra de precedência:** quando uma mudança se enquadrar em várias classes, usar a mais alta. Não dividir um conjunto de mudanças para reduzir artificialmente a classe. Qualquer item sujeito a RFC/ADR conforme RFC-0099 permanece sujeito à RFC/ADR, independentemente da classe.
+
+## 8. Lifecycle proposto de mudança
+
+1. **Abrir task:** objetivo, não objetivos, impacto, risco, responsáveis e documentos relacionados.
+2. **Classificar:** justificar G0–G3, impacto em contratos, segurança, tenancy e produção.
+3. **Planejar:** testes, reversibilidade, critérios de aceitação, evidências esperadas.
+4. **Implementar somente quando permitido:** criar branch, PR e mudanças restritas ao escopo aprovado; em RFC/ADR Draft não se presume autorização de implementação.
+5. **Coletar evidências:** typecheck, lint, testes, build, auditoria de dependências e verificações específicas.
+6. **Revisar:** identificar `SELF_REVIEW`, `AI_ASSISTED_ANALYSIS`, `INDEPENDENT_REVIEW` ou `NOT_REVIEWED`; registrar autor, resultado, conflitos e evidência.
+7. **Decidir:** somente autoridade habilitada e com gates satisfeitos pode registrar `ACCEPT`, `ACCEPT_WITH_CONDITIONS` ou `REQUEST_CHANGES`.
+8. **Integrar:** merge somente após autorização explícita e aprovação aplicável; deploy e migrations requerem autorização distinta.
+9. **Auditar:** SHA, CI, alterações, evidências, pendências, incidentes e possíveis reversões.
+
+### Condições de parada
+
+- Qualquer decisão estrutural sem RFC aplicável.
+- Ausência de reviewer ou autoridade exigida.
+- Falha em teste essencial ou insegurança de tenant.
+- Secret vazado, migração irreversível sem rollback/restore comprovado ou alteração de contrato não revisada.
+- Tentativa de transformar análise automatizada em autorização humana.
+- Incompatibilidade com um gate já vigente.
+
+## 9. Evidência e trilha de auditoria
+
+Todo PR sujeito ao processo, se adotado formalmente, deverá identificar:
+
+| Campo | Evidência esperada |
+| --- | --- |
+| Identidade e função | Autor, owner, revisor, account/mandato e conflito |
+| Alteração e vínculo | Issue, branch, base/head SHA, diff, RFC/ADR/contratos |
+| Risco e alcance | G0–G3 com justificativa, dados, tenants e consumidores afetados |
+| Testes | Comandos, ambiente, CI, resultado, falhas, testes não executados |
+| Segurança | Ameaças, mitigação, acesso cross-tenant, segredos e privilégios |
+| Revisão | Escopo, pessoa responsável, conflitos e tipo de review |
+| Decisão | Resultado explícito, condições, data e link rastreável |
+| Operação | Ambiente, reversibilidade, backup, rollback, migrations e deploy |
+| Pendências | `PENDING`, `BLOCKED`, responsável e critério de desbloqueio |
+
+Não registrar `PASS` para requisitos não verificados. Evidências geradas por IA são marcadas `AI_ASSISTED_ANALYSIS`. O relatório de CI não possui competência para ratificar papéis.
+
+## 10. Revisão de arquitetura, segurança e operações
+
+Para G2 e G3, aplicar integralmente a RFC-0099 e os registros específicos do subsistema. Para RFC-0020, permanecem obrigatórios os encaminhamentos a Architecture Review, Platform Owner e Security Owner documentados em `docs/governance/OS-PHASE-02-REVIEW-SIGNOFF.md`.
+
+### Proposta para projeto individual
+
+- **Opção A:** obter pessoas habilitadas para revisões independentes, sob demanda.
+- **Opção B:** estudar mecanismo alternativo específico, com garantias equivalentes, **somente mediante RFC de governança aprovada pelo processo vigente**. Não há transição automática ou dispensa retroativa.
+- Documentar custos, evidências, conflitos e limites de cada opção antes da decisão.
+- Se nenhum caminho legítimo puder atender ao requisito, registrar `BLOCKED` e não avançar a decisão.
+
+## 11. Contenção e incidentes
+
+Ações emergenciais limitadas à contenção sob autorização operacional já existente podem ser registradas e auditadas. A urgência não cria competência para aprovar nova arquitetura ou migrar dados sem gates. Correções permanentes devem passar pelo processo normativo posterior.
+
+## 12. Adoção e transição
+
+Enquanto `RFC-0021` estiver `Draft` ou `Review`, seu conteúdo é apenas proposta.
+
+Caso venha a ser `Approved` por processo legitimamente verificado:
+
+1. Publicar decisão e sua compatibilidade com RFC-0099, incluindo interpretação dos papéis e o escopo das regras.
+2. Estabelecer versão e data de vigência **prospectiva**, sem retroagir às pendências de RFC-0020.
+3. Implantar checklists/templates mediante PRs separados e revisão de suas permissões.
+4. Revisar após período piloto definido na decisão, registrar falhas e ajustar mediante RFC/ADR conforme efeito.
+5. Preservar registros históricos, inclusive evidências e decisões sob regras anteriores.
+
+**Sem a decisão normativa:** nenhuma etapa de adoção é considerada autorizada.
+
+## 13. Alternativas e trade-offs
+
+| Alternativa | Benefícios | Riscos/limites |
+| --- | --- | --- |
+| A — Manter processo vigente e contratar revisões pontuais | Independência mais clara, sem mudar RFC-0099 | Custo e disponibilidade de especialistas |
+| B — Adotar apenas templates/checklists subordinados | Baixo custo operacional, melhor rastreabilidade | Não resolve ausência de sign-offs exigidos |
+| C — Alterar governança para auto-revisão por exceção | Potencial rapidez | Alto risco de circularidade, conflito e rebaixamento de controles; exige aprovação prévia válida |
+| D — Bloquear mudanças de alto risco até revisão adequada | Preserva segurança e integridade normativa | Atrasa roadmap |
+
+**Inclinação da proposta:** combinar B para organização com A ou D nos casos G2/G3, até decisão normativa legítima. Isso não é aprovação da alternativa.
+
+## 14. Critérios para eventual aprovação
+
+A RFC-0021 somente poderá progredir em seu lifecycle mediante:
+
+- [ ] Owner e autoridade de decisão verificados.
+- [ ] Cross Review formal contra RFC-0099 e RFCs relacionadas, com evidências e parecer datado.
+- [ ] Decisão explícita sobre conflitos de papéis e modelo de revisão independente.
+- [ ] Identificação de impactos em contratos, segurança, tenancy, operações, observabilidade e compatibilidade.
+- [ ] Resolução do problema de circularidade: nenhum processo novo pode aprovar a si mesmo.
+- [ ] Plano de adoção prospectiva, rollback de processo e comunicação.
+- [ ] Registro dos reviewers, suas identidades, decisões e links na trilha de auditoria.
+- [ ] Aprovação final por autoridade competente após requisitos anteriores.
+- [ ] Status e versão alterados apenas em mudança própria, autorizada.
+
+Todos os itens permanecem **PENDING**. CI aprovado ou merge documental não marca nenhum deles.
+
+## 15. Riscos e questões pendentes
+
+**Riscos:** autovalidação, escopo mal classificado, fraqueza de segregação, excesso de burocracia, falsa segurança em CI/IA, decisões retroativas e aprovação da própria regra.
+
+**Questões abertas:** qual é a autoridade verificável para ratificar o Architecture Owner; quais papéis podem acumular-se; como designar revisores independentes; como evitar aprovação circular da norma de governança; qual threshold exige parecer externo; qual será o custo operacional e período de revisão piloto.
+
+Sem respostas formalmente registradas, **a RFC permanece Draft**.
+
+## 16. Glossário e referências
+
+- **Mantenedor único:** pessoa que conduz o desenvolvimento sem equipe técnica permanente.
+- **SELF_REVIEW:** apreciação por autor ou envolvido com potencial conflito; não independente.
+- **INDEPENDENT_REVIEW:** parecer de pessoa habilitada, com independência avaliada e identidade registrada.
+- **AI_ASSISTED_ANALYSIS:** material auxiliar produzido com IA; não decisão humana.
+- **G0–G3:** classes propostas de triagem por risco; não alteram obrigações de RFC-0099.
+
+Referências:
+
+- `rfc/RFC-0099-architecture-governance.md`
+- `docs/governance/OS-SOLO-MAINTAINER-GOVERNANCE-PROPOSAL.md` (PR #15, Draft)
+- `docs/audits/OS-SOLO-MAINTAINER-GOVERNANCE-COMPATIBILITY.md` (PR #15, Draft)
+- `docs/governance/OS-PHASE-02-RATIFICATION-REVIEW-ROUTING.md`
+- `docs/governance/OS-PHASE-02-ARCHITECTURE-OWNER-DECISION.md`
+- `docs/governance/OS-PHASE-02-REVIEW-SIGNOFF.md`
+- `docs/plans/OS-DATA-0001-EXECUTION-GATE.md`
+
+## 17. Decisões propostas
+
+1. Instituir classificação de riscos apenas como triagem, sem substituir obrigações normativas.
+2. Distinguir explicitamente evidência, autoavaliação, análise assistida e revisão independente.
+3. Manter gates de segurança e produção fora do fluxo de merge documental.
+4. Exigir processo próprio, competente e auditável antes de qualquer adaptação normativa.
+5. Não alterar nem desbloquear RFC-0020, ADR-0006/0007 ou OS-DATA-0001 por consequência desta RFC.
+
+**Nenhuma decisão acima está aprovada enquanto RFC-0021 não concluir o lifecycle da RFC-0099.**
