@@ -31,7 +31,8 @@ Supersedes: None
 14. Critérios para eventual aprovação
 15. Riscos e questões pendentes
 16. Glossário e referências
-17. Decisões propostas
+17. Ajustes pós-parecer consultivo
+18. Decisões propostas
 
 ## 1. Visão geral
 
@@ -372,7 +373,7 @@ O responsável declarou na conversa do projeto sua intenção de assinar pessoal
 
 Uma declaração pessoal do responsável pode registrar que **propõe** a RFC-0021 e aceita submetê-la ao procedimento vigente, sem se autoconceder poderes de Architecture Reviewer nem transitar a RFC para `Approved`.
 
-## 17. Decisões propostas
+## 18. Decisões propostas
 
 1. Instituir classificação de riscos apenas como triagem, sem substituir obrigações normativas.
 2. Distinguir explicitamente evidência, autoavaliação, análise assistida e revisão independente.
