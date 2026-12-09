@@ -1,9 +1,9 @@
 # IMP-FIN-002B — Protótipo do Painel Financeiro Interno (proposta de implementação)
 
 Status: Draft — NOT AUTHORIZED FOR IMPLEMENTATION  
-Version: 0.1  
+Version: 0.2  
 Created: 2026-12-09  
-Parent: RFC-0022 v0.2 (Draft), OS-FIN-002-FINANCIAL-MVP-SPEC.md (Draft)  
+Parent: RFC-0022 v0.3 (Draft), OS-FIN-002-FINANCIAL-MVP-SPEC.md (Draft)  
 Governance: RFC-0099 (Approved), AGENTS.md, docs/IMPLEMENTATION-CHECKLIST.md  
 Related: RFC-0007 (Frozen), IMP-0029 (Approved), IMP-0030 (Approved)  
 Blocked: RFC-0020 (Draft), ADR-0006/ADR-0007 (Draft), OS-DATA-0001 (BLOCKED)
@@ -100,3 +100,68 @@ Estes são **caminhos propostos**, não arquivos já existentes.
 - [ ] Codex recebeu tarefa específica de implementação com autorização efetiva.
 
 **Status de saída:** `READY_FOR_REVIEW — NOT IMPLEMENTATION_APPROVED`.
+
+## 9. Correções incorporadas do parecer F-01–F-07
+
+Origem: [parecer consultivo do PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21#issuecomment-7563548502), sobre a versão 0.1. Este IMP v0.2 segue `Draft`; o parecer não é revisão humana independente desta versão.
+
+### 9.1 F-01 — Autoridade e aprovação
+
+O responsável técnico e os revisores humanos de arquitetura e segurança devem constar em registro verificável: identidade, capacidade, mandato, conflitos, versão e SHA revisados, recomendação, decisão e data. Não usar assinatura do próprio autor nem análise de IA como revisão independente. Nenhum campo pendente equivale a `Approved`.
+
+**Estado:** `DOCUMENTED / OWNER_RATIFICATION_AND_HUMAN_REVIEW_PENDING`.
+
+### 9.2 F-02 — Limite da prévia do Admin
+
+A rota `/financeiro` proposta é uma página informativa do **Control Plane**, não um módulo de negócio carregado, não um `FinanceService`, não um runtime de publicação e não substitui o futuro módulo Financeiro. Código em `apps/admin` não pode criar implicitamente serviços, recursos ou contratos de domínio. Qualquer alteração a fronteiras públicas requer decisão arquitetural separada.
+
+**Estado:** `DOCUMENTED / IMPLEMENTATION_PENDING`.
+
+### 9.3 F-03 — Fontes, operações e titularidade
+
+Em um protótipo, Veltryx e Açaí Caiçara são **rótulos de operação gerencial**; não exibir CNPJ ou titulares bancários presumidos. RETAS não entra como ativo próprio ou fonte de receitas sem mandato e evidência; usar apenas a categoria neutra **“Projetos autorizados”**. Grupo/holding aparece apenas como **“Visão gerencial planejada”**, não como holding formal constituída.
+
+A matriz da RFC-0022 §18.3 deverá ser revisada e autorizada antes de qualquer uso de dados reais. **Estado:** `BUSINESS_EVIDENCE_PENDING`.
+
+### 9.4 F-04 — Testes negativos obrigatórios e evidências
+
+| ID | Verificação | Critério de aceite |
+| --- | --- | --- |
+| FIN-PREV-01 | Renderizar `/financeiro` | Renderiza dentro do `AppShell`, com `h1` e status do Kernel pelo contrato público |
+| FIN-PREV-02 | Dados não conectados | Todos indicadores como **“Sem dados”**, nenhuma quantia, crescimento, série, saldo ou total fictício |
+| FIN-PREV-03 | Escritas/APIs | Nenhum novo endpoint financeiro, server action financeira ou `POST/PATCH/PUT/DELETE` para Financeiro |
+| FIN-PREV-04 | Armazenamento | Nenhum cookie, `localStorage`/`sessionStorage` ou persistência financeira |
+| FIN-PREV-05 | Autorização | Nenhum tenant, CNPJ, permissão ou acesso real inferido do filtro visual |
+| FIN-PREV-06 | Links e affordances | Somente links internos para rotas comprovadamente existentes; ações planejadas não clicáveis |
+| FIN-PREV-07 | Sigilo/dependência | Nenhum ORM, `DATABASE_URL`, token, driver ou serviço bancário introduzido |
+| FIN-PREV-08 | Titularidade | Sem dados/receita/percentual atribuídos automaticamente a RETAS ou projeto de terceiro |
+| FIN-PREV-09 | Responsividade | Verificar visual/overflow em 320, 390, 768 e 1366 pixels; foco e contraste legíveis |
+| FIN-PREV-10 | Regressão | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` passam |
+
+Testes automatizados devem cobrir asserções de conteúdo e de ausência; inspeção de código/diff complementa verificações que não podem ser demonstradas só por renderização. O protocolo de execução deve arquivar comandos, SHA e resultados. **Estado:** `SPECIFIED / NOT_EXECUTED`.
+
+### 9.5 F-05 — Seleção visual não é autorização
+
+A prévia pode renderizar nomes de operações ou destacar uma seleção local estática, **sem** trocar `ExecutionContext`, tenant, workspace, empresa, papel ou autorização. Não executar fetch de dados financeiros, nem assumir que o usuário possui acesso a cada operação. Leitura real futura exige gates de segurança, políticas server-side e testes negativos de IDOR/cross-tenant/cross-company. **Estado:** `DOCUMENTED / SECURITY_REVIEW_PENDING`.
+
+### 9.6 F-06 — Vocabulário e zero enganoso
+
+Utilizar `Prévia`, `Sem dados`, `Operação gerencial`, `Entidade jurídica não configurada`, `Projetos autorizados` e `Nenhuma fonte financeira conectada`. Onde o estado é ausência de informação, nunca representar como `R$ 0,00`, `0%` ou gráfico com dados inventados. Não usar badge **“Online”** como evidência de um serviço Financeiro funcionando. **Estado:** `DOCUMENTED`.
+
+### 9.7 F-07 — Relatório, revisão e fechamento
+
+Ao executar o IMP já aprovado, gerar relatório `OS-FIN-002B-ADMIN-PREVIEW.md` com SHA, escopo e `git diff --check`, versões, logs de validação, testes negativos, verificação responsiva, limitações e capturas. Abrir PR de código próprio, distinto do PR documental #21, em Draft. Code review, merge e eventual deploy exigirão autorizações separadas. **Estado:** `SPECIFIED / NOT_EXECUTED`.
+
+## 10. Quadro de fechamento documental e gates remanescentes
+
+| Item | Resultado |
+| --- | --- |
+| F-01–F-07 registrados no IMP | `DONE — DOCUMENTARY` |
+| RFC-0022 v0.3 e critérios compatíveis | `DONE — DOCUMENTARY` |
+| Revisão humana formal + autoridade ratificada | `PENDING` |
+| Decisão de aprovar RFC-0022 e este IMP | `PENDING` |
+| Implementação de `/financeiro` | `NOT_STARTED` |
+| Testes de aplicação FIN-PREV-01–10 | `NOT_EXECUTED` |
+| Banco, migrações e produção | `BLOCKED` |
+
+**Decisão atual:** `DOCUMENTARY_FINDINGS_CLOSED; FORMAL_APPROVAL_PENDING; NOT_IMPLEMENTATION_APPROVED`. Nenhum desbloqueio pode ser inferido a partir deste registro.
