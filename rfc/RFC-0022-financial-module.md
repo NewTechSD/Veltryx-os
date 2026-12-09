@@ -322,3 +322,22 @@ A entrega futura deverá registrar branch e SHA, arquivos alterados, `pnpm typec
 | F-07 P2 | Evidências e gates de validação definidos | `SPECIFIED; NOT_EXECUTED` |
 
 **Conclusão:** `CONSULTATIVE_FINDINGS_INCORPORATED; RFC_DRAFT; FORMAL_APPROVAL_PENDING`. A incorporação não autoriza implementação, merge, migrations ou deploy.
+
+## 19. Manifestação do responsável — autorização humana de negócio e encaminhamento
+
+**Data:** 2026-12-09. **Origem:** solicitação explícita do responsável pelo projeto nesta conversa: “EU AUTORIZO A FINALIZAR COMO EU SENDO O RESPONSÁVEL PELA AUTORIZAÇÃO HUMANA”. **Atestação:** declaração transmitida pelo usuário; transcrita para o GitHub por assistência de IA, não uma assinatura independente verificada no GitHub.
+
+**Declaração registrada em nome do solicitante, com atribuição explícita:** o responsável manifesta concordância com a orientação **de gestão interna** para o Veltryx Financeiro, com a conclusão das correções documentais F-01–F-07 e com o encaminhamento da RFC-0022 e do IMP-FIN-002B às etapas finais de governança. O signatário informado nas manifestações anteriores do projeto é Breno Henrique da Silva Santos. A verificação independente de identidade/capacidade, quando exigida, permanece fora do alcance desta transcrição.
+
+**Classificação de evidência:** `PROJECT_RESPONSIBLE_SELF_ATTESTATION_RECORDED`; **não** `INDEPENDENT_REVIEW`, **não** ratificação de Architecture Owner e **não** `RFC_APPROVED`. O responsável pode manifestar autorização humana de negócio e consentimento ao encaminhamento, mas isso **não substitui** o Cross Review e as decisões arquiteturais competentes previstas na RFC-0099 (§§4,10–12).
+
+**Decisões resultantes:**
+- `BUSINESS_DIRECTION_ENDORSED_BY_PROJECT_RESPONSIBLE`: SIM, como manifestação declarada.
+- `DOCUMENTARY_FINDINGS_F01_F07`: INCORPORADOS.
+- `HUMAN_INDEPENDENT_CROSS_REVIEW`: PENDENTE, sem pareceres registrados no PR #21 até esta verificação.
+- `ARCHITECTURE_OWNER_RATIFICATION`: PENDENTE.
+- `RFC_0022_STATUS`: **Draft**, inalterado.
+- `FIN_002B_IMPLEMENTATION_AUTHORIZATION`: **NÃO CONCEDIDA NORMATIVAMENTE**; o desejo de avançar não elimina os gates.
+- `MERGE_MIGRATIONS_DEPLOY`: NÃO EXECUTAR sem autorização específica e requisitos aplicáveis.
+
+**Resultado:** `PROJECT_RESPONSIBLE_DECLARATION_RECORDED; GOVERNANCE_SIGNOFF_PENDING`.
