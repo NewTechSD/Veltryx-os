@@ -1,9 +1,9 @@
 # RFC-0022: Veltryx Financeiro — Gestão das Empresas, Operações e Participações do Grupo (proposta)
 
-Status: Review — decisão humana específica pendente; não autoriza implementação  
+Status: Approved — arquitetura interna aprovada pelo proprietário, sem liberação de dados reais ou produção  
 Version: 0.4  
 Type: RFC de domínio e arquitetura modular — proposta em revisão  
-Owner: Proprietário humano do Veltryx OS (decisão final pendente para esta versão)  
+Owner: Proprietário humano do Veltryx OS (decisão da versão 0.4 registrada)  
 Reviewers: Revisão técnica assistida por IA; sem segunda pessoa independente obrigatória sob RFC-0099 v1.1  
 Created: 2026-12-09  
 Last Updated: 2026-12-09  
@@ -377,3 +377,13 @@ A revisão técnica detalhada está em `docs/audits/OS-FIN-001-CROSS-REVIEW-RFC-
 O proprietário aprovou a **mudança de governança**; essa aprovação **não se transforma retroativamente** em aprovação desta versão material da RFC-0022. Não declarar `Approved` antes do ato específico.
 
 **Recomendação técnica:** `READY_FOR_OWNER_DECISION_ON_LIMITED_SCOPE`, não `IMPLEMENTATION_AUTHORIZED`.
+
+## 21. Aprovação específica do proprietário da RFC-0022 v0.4
+
+**Data:** 2026-12-09. **Objeto da decisão:** RFC-0022 v0.4, lida em conjunto com IMP-FIN-002B v0.3 e Cross Review técnico assistido (sem independência). **PR/commit examinado antes da decisão:** [PR #21](https://github.com/NewTechSD/Veltryx-os/pull/21), HEAD `447a80f7da5d31d9ea2a7d2be1c363ab0f7df2cd`, CI concluído com sucesso (GitHub Actions run `48396387815`). **Fonte humana:** resposta expressa do usuário proprietário **“aprovo”** à pergunta imediatamente anterior, que especificava estes dois documentos e o início da implementação do preview pelo Codex.
+
+**Decisão transcrita pelo assistente:** `OWNER_APPROVED_RFC_0022_V0_4`. A autorrevisão e o uso de análise por IA são assumidos conforme RFC-0099 v1.1; não existe assinatura independente atribuída a terceiros. Este registro de chat não se faz passar por comentário original da conta GitHub do proprietário.
+
+**Alcance:** aprovar a arquitetura proposta para gestão financeira interna, fronteiras de módulo, distinção operação/entidade/projeto/participações e o roadmap. A aprovação é **limitada a especificação**, não autoriza cadastro ou movimentação financeira real, construção de APIs e persistência, acesso a dados de terceiros, integração bancária, migrations ou deploy. A implementação exclusiva do preview FIN-002B recebe autorização própria transcrita no IMP v0.3.
+
+**Decisões separadas:** merge do PR #21 na `main` ainda **não autorizado** nesta manifestação; deploy/migrations/servidores não autorizados; RFC-0020, ADR-0006/0007 e OS-DATA-0001 seguem pendentes/bloqueados. **Estado da RFC no branch do PR:** `Approved` por declaração do proprietário, com efeitos de integração sujeitos a merge autorizado.
