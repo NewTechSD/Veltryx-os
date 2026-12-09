@@ -131,7 +131,8 @@ Papéis não são equivalentes a um mecanismo de autorização implementado. A m
 - [ ] Definir política de aprovação/autorização de pagamento e trilha para o responsável único.
 - [ ] Deliberar natureza dos interesses no RETAS e excluir dados de terceiros não autorizados.
 - [ ] Rever contratos do Kernel e Interface Admin sem introduzir permissão implícita.
-- [ ] Obter Cross Review e aprovação competente da RFC-0022 / eventual IMP.
+- [x] Cross Review técnico documentado para RFC-0022 v0.4 e IMP-FIN-002B v0.3 conforme RFC-0099 v1.1.
+- [ ] Obter aprovação específica do proprietário para a RFC/IMP e autorização de código em decisão separada.
 - [ ] Desbloquear RFC-0020 / ADR-0006/0007 / OS-DATA-0001 **somente por processo próprio**.
 
 ## 9. Orientação para Codex após autorização
